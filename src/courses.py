@@ -31,7 +31,7 @@ COURSES = [
         # Set to the YouTube video ID once the 77-second promo is on YouTube; until then the
         # promo slot shows the course image and opens the preview on Udemy.
         # Free-preview lectures always link to Udemy, which plays them there.
-        "promo_youtube": "",
+        "promo_youtube": "8US3W2f4lvM",
         "promo_seconds": 77,
         # A free full lesson already on the NexagenLabs YouTube channel.
         "free_lesson": {"youtube": "-2FTwWNuRac", "title": "Can you trust your AlphaFold model? pLDDT and PAE explained", "minutes": 11},
