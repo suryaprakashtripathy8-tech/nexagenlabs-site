@@ -9,6 +9,7 @@ from datetime import date
 from data import (SITE, BM, VH, BENCHMATE_TOOLS, VERIHELIX_TOOLS, VERIHELIX_GROUPS, PROPERTIES, BOOKS, CREDENTIALS,
                   FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS)
 from guides import GUIDES
+from courses import COURSES
 
 PREVIEW = os.environ.get("NX_PREVIEW") == "1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +34,7 @@ ICONS = {
  "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
  "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  "down": '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',
+ "play": '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
  "seal": '<circle cx="12" cy="9" r="6"/><path d="M9.5 9l1.8 1.8L14.8 7.3M8.5 14L7 22l5-3 5 3-1.5-8"/>',
 }
 def icon(name, cls=""):
@@ -42,7 +44,7 @@ ARROW = icon("arrow")
 
 LOGO = '<img class="brand-mark" src="/assets/img/logo-mark-96.webp" alt="" width="34" height="34">'
 KIT = "/assets/kit/nexagenlabs-bench-starter-kit.pdf"
-NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/guides/", "Guides"), ("/certification", "Free Certification"), ("/about", "About")]
+NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/certification", "Free Certification"), ("/about", "About")]
 
 def book_by(slug):
     return next(b for b in BOOKS if b["slug"] == slug)
@@ -168,7 +170,7 @@ def footer():
 <p class="fine">Six printable cheat sheets, plus one bench tip a month.</p></div>
 <div><h4>Tools</h4><ul>{tools}<li><a href="/tools">All tools</a></li></ul></div>
 <div><h4>Guides</h4><ul>{guides}<li><a href="/guides/">All guides</a></li></ul></div>
-<div><h4>NexagenLabs</h4><ul><li><a href="/books/">Books and free guides</a></li><li><a href="/starter-kit">Bench Starter Kit</a></li><li><a href="/certification">Free certificates</a></li><li><a href="/about">About the founder</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#" id="cookie-settings">Cookie settings</a></li></ul></div>
+<div><h4>NexagenLabs</h4><ul><li><a href="/books/">Books and free guides</a></li><li><a href="/courses/">Courses</a></li><li><a href="/starter-kit">Bench Starter Kit</a></li><li><a href="/certification">Free certificates</a></li><li><a href="/about">About the founder</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#" id="cookie-settings">Cookie settings</a></li></ul></div>
 </div>
 <div class="foot-base"><span>© <span id="year">{date.today().year}</span> NexagenLabs, {e(SITE["location"])}</span><span>Free tools. No login. No ads.</span></div>
 </div></footer>'''
@@ -384,6 +386,18 @@ def finder():
 <h2>What do you need to do today?</h2>
 <div class="jobs" role="group" aria-label="Pick a task">{jobs}</div>{outs}</div></div></section>'''
 
+def home_course_band():
+    if not COURSES:
+        return ""
+    c = COURSES[0]
+    return f'''<section class="sec sec-alt"><div class="wrap course-band">
+<div>{promo_slot(c)}</div>
+<div><p class="kicker">New course on Udemy</p><h2>{e(c["title"])}</h2>
+<p class="lead">{e(c["headline"])} Six weeks of short lectures and live demos in free browser tools.</p>
+<ul class="facts" style="margin:0 0 24px;border:0;padding:0"><li><b>{c["hours"]:g}</b>hours</li><li><b>{c["lectures"]}</b>lectures</li><li><b>{c["quizzes"]}</b>quizzes</li><li><b>{c["free_previews"]}</b>free previews</li></ul>
+<div class="actions"><a class="btn btn-primary" href="/courses/">See the course</a><a class="btn btn-ghost" href="{c["enrol"]}" target="_blank" rel="noopener" data-ev="course_enrol" data-label="{c["slug"]}|home">Enrol on Udemy {EXT}</a></div></div>
+</div></section>'''
+
 def home():
     books = "".join(book_card(b, "home") for b in BOOKS)
     creds = "".join(f'<li><span class="n">{n}<small>{u}</small></span><span class="l">{e(l)}</span></li>' for n, u, l in CREDENTIALS[:4])
@@ -419,6 +433,8 @@ def home():
 <a class="btn btn-ghost" href="/tools">Tool directory</a></div>
 {sites_block()}
 </div></section>
+
+{home_course_band()}
 
 <section class="sec sec-alt" id="free"><div class="wrap">
 <div class="sec-head-row"><div class="sec-head"><h2>Free guides for life at the bench.</h2>
@@ -638,6 +654,185 @@ def certification():
          "Earn free certificates in bench skills and AI for biotech: three BenchMate Technique Quiz certificates (Bench Fundamentals, Buffer Preparation, Dilution Mastery) and four verifiable VeriHelix tracks. No login.",
          body, schema=ld(ORG, items, crumbs_ld([("Home","/"),("Free Certification","/certification")]), faq_ld(faq)), active="/certification", priority="0.85")
 
+# ------------------------------------------------------------------ courses
+def mins_label(m):
+    h, mm = divmod(int(round(m)), 60)
+    nb = "\u00a0"
+    return f"{h}{nb}h {mm}{nb}min" if h and mm else (f"{h}{nb}h" if h else f"{mm}{nb}min")
+
+def yt_facade(video_id, title, poster=None, cls=""):
+    """Click-to-play YouTube: nothing loads from YouTube until the visitor presses play."""
+    poster = poster or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+    return f'''<button class="video {cls}" type="button" data-yt="{video_id}" data-yt-title="{e(title)}" aria-label="Play video: {e(title)}">
+<img src="{poster}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="video-play">{icon("play")}</span></button>'''
+
+def promo_slot(c):
+    if c["promo_youtube"]:
+        return yt_facade(c["promo_youtube"], f'{c["title"]} course preview', c["image"], "video-hero")
+    return f'''<a class="video video-hero" href="{c["url"]}" target="_blank" rel="noopener" data-ev="course_preview" data-label="{c["slug"]}">
+<img src="{c["image"]}" alt="{e(c["title"])} course cover" width="750" height="422" fetchpriority="high" decoding="async" onerror="this.style.visibility='hidden'">
+<span class="video-play">{icon("play")}</span>
+<span class="video-cap">Watch the {c["promo_seconds"]}-second preview on Udemy {EXT}</span></a>'''
+
+def course_map(c):
+    total = sum(w["minutes"] for w in c["weeks"])
+    cells = ""
+    for i, w in enumerate(c["weeks"], 1):
+        cells += f'''<a class="cmap-week" href="#week-{i}" style="flex-grow:{w["minutes"]}" data-open-week="week-{i}">
+<span class="cmap-n">Week {i}</span><span class="cmap-t">{e(w["title"])}</span><span class="cmap-m">{mins_label(w["minutes"])}</span></a>'''
+    return f'<nav class="cmap" aria-label="Course map, {mins_label(total)} of lectures">{cells}</nav>'
+
+def preview_action(c, t, label="Free preview"):
+    """Free previews play on Udemy, not on this site."""
+    return (f'<a class="tag prev play-prev" href="{c["url"]}" target="_blank" rel="noopener" data-ev="course_preview" '
+            f'data-label="{e(t)}">{icon("play")} {label} {EXT}</a>')
+
+def week_block(i, w, c):
+    rows = ""
+    for t, m, free in w["lectures"]:
+        live = t.lower().startswith("live")
+        kind = '<span class="lk live">Live demo</span>' if live else ('<span class="lk pack">Reference pack</span>' if "reference pack" in t.lower() else "")
+        title = t.split(": ", 1)[1] if live and ": " in t else t
+        title = title[:1].upper() + title[1:]
+        tag = preview_action(c, t, "Free preview") if free else ""
+        rows += f'<li><span class="lt">{kind}{e(title)}</span>{tag}<span class="lm">{m} min</span></li>'
+    rows += f'<li class="quiz"><span class="lt"><span class="lk quizk">Quiz</span>Week {i} quiz</span><span class="lm"></span></li>'
+    free = f', {w["free"]} free preview{"s" if w["free"] > 1 else ""}' if w["free"] else ""
+    return f'''<details class="week" id="week-{i}"{" open" if i == 1 else ""}>
+<summary><span class="week-n">Week {i}</span><span class="week-h"><b>{e(w["title"])}</b><span>{e(w["focus"])}</span></span>
+<span class="week-meta">{len(w["lectures"])} lectures, {mins_label(w["minutes"])}{free}</span></summary>
+<ol class="lectures">{rows}</ol></details>'''
+
+def course_faq(c):
+    return [
+        ("Where do I take the course?", f"On Udemy. Enrolling gives you the videos, weekly reference packs, {c['quizzes']} quizzes and a certificate of completion from Udemy."),
+        ("Do I need to know how to code?", "No. Every demo runs in free browser tools, and nothing in the course asks you to write code."),
+        ("Can I watch some of it first?", f"Yes. {c['free_previews']} lectures are free previews on Udemy, and a full lesson on reading AlphaFold scores is free on this page."),
+        ("How long does it take?", f"About {c['hours']:g} hours of lectures, planned as six weeks at roughly an hour a week. You keep access after enrolling, so you can go at your own pace."),
+        ("What does it cost?", "The price is set on Udemy and changes with Udemy's offers. Udemy's 30-day refund policy applies, and the course is also available through Udemy's subscription plans."),
+        ("How is it related to the book and VeriHelix?", "The course teaches the methods from the book AI for Biotech. VeriHelix's four free certificate tracks follow the same chapters, so you can test yourself there after each week."),
+    ]
+
+def course_ld(c, path):
+    h = int(c["hours"]); m = int(round((c["hours"] - h) * 60))
+    return {"@type": "Course", "@id": U + path + "#course", "name": f'{c["title"]}: {c["subtitle"]}', "description": c["headline"],
+            "url": U + path, "sameAs": c["url"], "image": c["image"], "inLanguage": "en", "educationalLevel": c["level"],
+            "teaches": c["outcomes"], "coursePrerequisites": c["requirements"],
+            "provider": {"@id": U + "/#org"}, "creator": {"@id": U + "/about#person"}, "datePublished": c["published"],
+            "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": f"PT{h}H{m}M",
+                                  "instructor": {"@id": U + "/about#person"}},
+            "offers": {"@type": "Offer", "category": "Paid", "url": c["url"]},
+            "syllabusSections": [{"@type": "Syllabus", "name": f'Week {i}: {w["title"]}', "description": w["focus"], "timeRequired": f'PT{w["minutes"]}M'}
+                                 for i, w in enumerate(c["weeks"], 1)]}
+
+def course_body(c, crumbs):
+    b = book_by(c["book"])
+    total = sum(w["minutes"] for w in c["weeks"]) + sum(m for _, m, _ in c["bonus"])
+    n_live = sum(1 for w in c["weeks"] for t, *_ in w["lectures"] if t.lower().startswith("live"))
+    outcomes = "".join(f"<li>{e(o)}</li>" for o in c["outcomes"])
+    aud = "".join(f'<li><b>{e(who)}</b> <span>{e(rest)}</span></li>' for who, rest in c["audience"])
+    req = "".join(f"<li>{e(r)}</li>" for r in c["requirements"])
+    weeks = "".join(week_block(i, w, c) for i, w in enumerate(c["weeks"], 1))
+    prev_cards = ""
+    for wi, w in enumerate(c["weeks"], 1):
+        for t, m, free in w["lectures"]:
+            if free:
+                prev_cards += f'<li><span class="pv-w">Week {wi}</span><b>{e(t[:1].upper() + t[1:])}</b><span class="pv-m">{m} min</span>{preview_action(c, t, "Watch on Udemy")}</li>'
+    bonus = "".join(f'<li><span class="lt">{e(t)}</span><span class="lm">{m} min</span></li>' for t, m, _ in c["bonus"])
+    fl = c["free_lesson"]
+    def enrol(where):
+        return (f'<a class="btn btn-primary" href="{c["enrol"]}" target="_blank" rel="noopener" data-ev="course_enrol" '
+                f'data-label="{c["slug"]}|{where}">Enrol on Udemy {EXT}</a>')
+    faq = course_faq(c)
+    instructor = f"""<div class="founder"><img class="portrait" src="/assets/img/suryaprakash-tripathy.webp" alt="{e(AUTHOR)}" width="104" height="104" loading="lazy">
+<p class="lead mb-0">{e(AUTHOR)} is a biotechnology researcher (MSc, Pondicherry University) with research work at IISER Bhopal, IIT Guwahati and ICMR institutes, and the author of six books on biotechnology and AI. He builds the free NexagenLabs tools used across the course.</p></div>
+<p><a class="btn btn-ghost" href="/about">Full profile</a></p>"""
+    body = f'''<section class="hero course-hero"><div class="wrap">
+{crumbs_html(crumbs)}
+<div class="hero-grid">
+<div>
+<p class="kicker rise">Online course on Udemy, published {date.fromisoformat(c["published"]).strftime("%B %Y")}</p>
+<h1 class="rise">{e(c["title"])}</h1>
+<p class="lead rise">{e(c["headline"])} Six weeks, built for biologists, by a working biotechnology researcher.</p>
+<div class="actions rise">{enrol("hero")}<a class="btn btn-ghost" href="#plan">See the weekly plan</a></div>
+<ul class="facts rise"><li><b>{c["hours"]:g}</b>hours</li><li><b>{c["lectures"]}</b>lectures</li><li><b>{n_live}</b>live demos</li><li><b>{c["quizzes"]}</b>quizzes</li><li><b>0</b>code</li></ul>
+</div>
+<div class="rise course-promo">{promo_slot(c)}</div>
+</div></div></section>
+
+<section class="sec"><div class="wrap rail"><div class="rail-head"><h2>What you will be able to do</h2>
+<p class="lead">Not a tour of AI headlines. Each outcome is something you practise in the course and can show afterwards.</p></div>
+<ul class="outcomes">{outcomes}</ul></div></section>
+
+<section class="sec sec-alt" id="plan"><div class="wrap">
+<div class="sec-head"><h2>The six-week plan</h2>
+<p class="lead">About an hour of short lectures a week, {mins_label(total)} in all. Each block below is sized by its teaching time; pick one to see its lectures.</p></div>
+{course_map(c)}
+<ol class="cert-steps course-flow">
+<li><b>Read the reference pack</b><span>A short brief of the week's tools, terms and links.</span></li>
+<li><b>Watch the lectures</b><span>Mostly 5 to 10 minutes each, in plain language.</span></li>
+<li><b>Follow the live demos</b><span>Do the same thing in a free browser tool, alongside.</span></li>
+<li><b>Take the quiz</b><span>Check what stuck before moving on.</span></li>
+</ol>
+<div class="weeks">{weeks}
+<details class="week" id="week-bonus"><summary><span class="week-n">Bonus</span><span class="week-h"><b>Bonus lecture</b><span>Where to go next after the course.</span></span><span class="week-meta">1 lecture</span></summary><ol class="lectures">{bonus}</ol></details>
+</div>
+<div class="actions" style="margin-top:28px">{enrol("plan")}<span class="fine" style="align-self:center;margin:0">{c["free_previews"]} lectures are free to preview on Udemy.</span></div>
+</div></section>
+
+<section class="sec"><div class="wrap rail"><div class="rail-head"><h2>Watch before you enrol</h2>
+<p class="lead">A full free lesson, {e(fl["title"])}, plays here. The {c["free_previews"]} free preview lectures from the course play on Udemy.</p>
+<p class="fine">The lesson loads from YouTube only when you press play.</p></div>
+<div>{yt_facade(fl["youtube"], fl["title"])}
+<h3 class="dir-h">Free preview lectures <small>open on Udemy</small></h3><ul class="previews">{prev_cards}</ul></div></div></section>
+
+<section class="sec sec-alt"><div class="wrap">
+<div class="grid g-2 course-who">
+<div><h2>Who it is for</h2><ul class="who">{aud}</ul></div>
+<div><h2>What you need</h2><ul class="checklist">{req}</ul>
+<div class="panel course-pairs"><h3>Goes with</h3>
+<p><a href="/books/{b["slug"]}">{e(b["title"])}</a>, the book the course is built on, and the free <a href="/certification#ai">VeriHelix certificate tracks</a>, which follow the same chapters.</p></div></div>
+</div></div></section>
+
+{rail("Your instructor", "", instructor)}
+
+{rail("Course questions", "", faq_html(faq), cls="sec sec-alt")}
+
+<section class="sec"><div class="wrap"><div class="cta-box course-cta"><div><strong>{e(c["title"])}</strong><p>{c["hours"]:g} hours, six weeks, no code. Start with the free previews.</p></div>{enrol("bottom")}</div></div></section>
+'''
+    return body, faq
+
+def course_card(c):
+    return f'''<article class="row-card course-card"><img src="{c["image"]}" alt="" loading="lazy">
+<h3><a href="/courses/{c["slug"]}/">{e(c["title"])}</a></h3><p>{e(c["headline"])}</p>
+<span class="where">{c["hours"]:g} hours, {c["lectures"]} lectures, on Udemy</span></article>'''
+
+def courses():
+    """One course: /courses/ is that course's full page. More than one: /courses/ lists them."""
+    if len(COURSES) == 1:
+        c = COURSES[0]
+        crumbs = [("Home", "/"), ("Courses", "/courses/")]
+        body, faq = course_body(c, crumbs)
+        page("/courses/", f'{c["title"]}: AI for Biology and Biotech Course | NexagenLabs',
+             f'{c["title"]}, a {c["hours"]:g}-hour Udemy course: AlphaFold, single-cell, CRISPR design and AI agents with free browser tools and no code. Six-week plan and free lessons.',
+             body, schema=ld(ORG, PERSON, course_ld(c, "/courses/"), crumbs_ld(crumbs), faq_ld(faq)), og_image=c["image"], active="/courses/", priority="0.9")
+        return
+    lead = COURSES[0]
+    cards = "".join(course_card(c) for c in COURSES)
+    body = f'''<section class="hero course-hero"><div class="wrap">{crumbs_html([("Home","/"),("Courses","/courses/")])}
+<div class="hero-grid"><div><h1 class="rise">Courses</h1><p class="lead rise">Video courses on AI and biotechnology, taught on Udemy. Newest: {e(lead["title"])}.</p>
+<div class="actions rise"><a class="btn btn-primary" href="/courses/{lead["slug"]}/">See the newest course</a></div></div>
+<div class="rise">{promo_slot(lead)}</div></div></div></section>
+<section class="sec"><div class="wrap"><div class="grid g-3">{cards}</div></div></section>'''
+    page("/courses/", "Courses on AI and Biotechnology | NexagenLabs", "Video courses on AI for biology and biotechnology by Suryaprakash Tripathy, on Udemy.",
+         body, schema=ld(ORG, crumbs_ld([("Home","/"),("Courses","/courses/")])), active="/courses/", priority="0.9")
+    for c in COURSES:
+        path = f"/courses/{c['slug']}/"
+        crumbs = [("Home", "/"), ("Courses", "/courses/"), (c["title"], path)]
+        body, faq = course_body(c, crumbs)
+        page(path, f'{c["title"]}: {c["subtitle"]} | NexagenLabs', c["headline"], body,
+             schema=ld(ORG, PERSON, course_ld(c, path), crumbs_ld(crumbs), faq_ld(faq)), og_image=c["image"], active="/courses/", priority="0.85")
+
 def books_index():
     cards = "".join(book_card(b, "books") for b in BOOKS)
     items = [{"@type": "ListItem", "position": i + 1, "url": f'{U}/books/{b["slug"]}', "name": b["title"]} for i, b in enumerate(BOOKS)]
@@ -678,6 +873,8 @@ def companion_section(b):
         label = {"lab.": "Companion code: tested builds for every chapter", "verihelix.": "VeriHelix: free AI-biotech workbench"}
         name = next((v for k, v in label.items() if k in b["companion"]), "BenchMate: free companion calculators")
         cards.append(res_link("Companion", name, b["companion"].replace("https://", "").rstrip("/"), b["companion"], label="companion-" + b["slug"]))
+    for course in [x for x in COURSES if x["book"] == b["slug"]]:
+        cards.append(res_link("Course", course["title"], f'{course["hours"]:g}-hour video course built on this book', "/courses/", "course_open"))
     for gs in c["guides"]:
         g = next(x for x in GUIDES if x["slug"] == gs)
         cards.append(res_link("Guide", g["short"], "Worked examples with a live calculator", f"/guides/{gs}", "open_guide"))
@@ -842,6 +1039,7 @@ def privacy():
 <li><strong>BenchMate.</strong> Calculations and the Reagent Log stay in your browser's local storage on your device.</li>
 <li><strong>Display preference.</strong> If you switch between the dark and light theme, that choice is saved in your browser so the site remembers it. It is not sent anywhere.</li></ul>
 <h2>Free guides</h2><p>The Bench Ready guides are delivered by Gumroad at books.nexagenlabs.com. If you download one, Gumroad's privacy policy applies to what you enter there.</p>
+<h2>Videos</h2><p>Course and lesson videos are hosted on YouTube. Nothing loads from YouTube until you press play. Videos use YouTube's privacy-enhanced mode, and YouTube's privacy policy applies once a video plays. Course links go to Udemy, where Udemy's privacy policy applies.</p>
 <h2>Amazon links</h2><p>Book buttons link to Amazon. Once you are on Amazon, Amazon's privacy policy applies.</p>
 <h2>Your rights</h2><p>To see, correct or delete anything you sent us, or to unsubscribe, use the <a href="/contact">contact form</a> or the unsubscribe link in any email. If you are in the EU or UK, you have rights under GDPR and UK GDPR, including the right to complain to your data protection authority.</p>
 <h2>Controller</h2><p>NexagenLabs, operated by {e(AUTHOR)}, {e(SITE["location"])}.</p>
@@ -891,6 +1089,7 @@ def search_items():
                               ("/verihelix", "VeriHelix overview", "Free AI-biotech workbench", 1), ("/books/", "Books and free guides", "Free Bench Ready guides and six books", 1),
                               ("/guides/", "All guides", "Lab calculation guides", 1), ("/starter-kit", "Bench Starter Kit (free PDF)", "Printable lab cheat sheets", 1),
                               ("/certification", "Free Certification", "Free certificates from BenchMate and VeriHelix", 1),
+                              ("/courses/", "Courses", "Video courses on AI for biology and biotech", 1),
                               ("/", "Home", "NexagenLabs research tools hub", 0), ("/about", "About Suryaprakash Tripathy", "Founder, credentials, research", 0),
                               ("/contact", "Contact", "Questions, bugs, collaboration", 0), ("/privacy", "Privacy", "How data is handled", 0)]:
         add(t=title, u=path, d=d, k="Page", f=f, w=1)
@@ -904,6 +1103,10 @@ def search_items():
         add(t=n + " certificate" + (" (coming soon)" if kind == "habit" else ""), u=u, d=h, k="Certificate", x="certificate certification quiz free benchmate " + t, w=1)
     for n, h, t, u in VH_CERTS:
         add(t=n + " certificate", u=u, d=h, k="Certificate", x="certificate certification quiz free verihelix track " + t, w=1)
+    for c in COURSES:
+        add(t=c["title"], u="/courses/", d=c["headline"], k="Course", x="course udemy video lessons ai biotech alphafold crispr single-cell " + c["subtitle"], w=3, f=1)
+        for i, wk in enumerate(c["weeks"], 1):
+            add(t=f'Week {i}: {wk["title"]}', u=f"/courses/#week-{i}", d=wk["focus"], k="Course", x="course week " + " ".join(t for t, *_ in wk["lectures"]), w=0)
     for fb in FREE_BOOKS:
         add(t=fb["title"], u=fb["url"], d=f'{fb["series"]}. {fb["desc"]}', k="Free guide", x="free pdf download bench ready " + fb["for"], w=2)
     for g in GUIDES:
@@ -932,6 +1135,7 @@ def seo_files():
         ["", "## VeriHelix tools"] + [f"- [{n}]({VH}{p}): {d}" for n, p, d, _ in VERIHELIX_TOOLS] + \
         ["", "## Guides"] + [f"- [{g['title']}]({U}/guides/{g['slug']}): {g['description']}" for g in GUIDES] + \
         ["", "## Free guides"] + [f"- [{f['series']}: {f['title']}]({f['url']}): {f['desc']}" for f in FREE_BOOKS] + \
+        ["", "## Courses"] + [f"- [{c['title']}: {c['subtitle']}]({U}/courses/): {c['headline']} {c['hours']:g} hours on Udemy." for c in COURSES] + \
         ["", "## Books"] + [f"- [{b['title']}: {b['subtitle']}]({U}/books/{b['slug']})" for b in BOOKS] + \
         ["", "## About", f"- [{AUTHOR}]({U}/about): biotechnology researcher and author; founder of NexagenLabs."]
     write("/llms.txt", "\n".join(lines) + "\n")
@@ -987,7 +1191,7 @@ if __name__ == "__main__":
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
-    home(); tools(); benchmate(); verihelix(); certification(); books_index()
+    home(); tools(); benchmate(); verihelix(); certification(); courses(); books_index()
     for b in BOOKS: book_page(b)
     guides_index()
     for g in GUIDES: guide_page(g)
