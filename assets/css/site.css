@@ -408,6 +408,23 @@ html[data-theme="light"] .cover{box-shadow:inset 5px 0 0 rgba(255,255,255,.07),i
 .lectures .lm{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);min-width:52px;text-align:right}
 .lectures .tag{font-size:.72rem;white-space:nowrap}
 .tag.prev{color:var(--accent);border-color:var(--accent-line)}
+.play-prev{display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:var(--accent-soft);font:inherit;font-size:.74rem;font-weight:500;white-space:nowrap}
+.play-prev svg{width:10px;height:10px}
+.play-prev:hover{background:var(--accent);color:var(--btn-ink);text-decoration:none}
+.previews{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2)}
+.previews li{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.previews b{color:var(--head);font-weight:500;font-size:.95rem}
+.pv-w{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.pv-m{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+@media (max-width:560px){.previews li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pv-w{grid-column:1/-1}.pv-m{display:none}}
+.player{border:0;padding:0;background:transparent;max-width:min(1000px,94vw);width:100%;color:var(--text)}
+.player::backdrop{background:rgba(3,6,12,.78);backdrop-filter:blur(4px)}
+.player-box{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--shadow)}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.player-title{color:var(--head);font-weight:600;font-size:.95rem}
+.player-close{font-size:1.4rem;line-height:1}
+.player-frame{aspect-ratio:16/9;background:#000}
+.player-frame iframe{width:100%;height:100%;border:0;display:block}
 .lk{display:inline-block;font-size:.72rem;font-weight:500;margin-right:9px;padding:1px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
 .lk.pack{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
 .lk.quizk{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}

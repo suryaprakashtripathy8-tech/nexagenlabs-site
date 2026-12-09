@@ -682,14 +682,22 @@ def course_map(c):
 <span class="cmap-n">Week {i}</span><span class="cmap-t">{e(w["title"])}</span><span class="cmap-m">{mins_label(w["minutes"])}</span></a>'''
     return f'<nav class="cmap" aria-label="Course map, {mins_label(total)} of lectures">{cells}</nav>'
 
-def week_block(i, w):
+def preview_action(c, t, label="Watch free preview"):
+    vid = c.get("preview_videos", {}).get(t)
+    if vid:
+        return (f'<button class="tag prev play-prev" type="button" data-player="{vid}" data-player-title="{e(t)}">'
+                f'{icon("play")} {label}</button>')
+    return (f'<a class="tag prev play-prev" href="{c["url"]}" target="_blank" rel="noopener" data-ev="course_preview" '
+            f'data-label="{e(t)}">{icon("play")} {label} on Udemy</a>')
+
+def week_block(i, w, c):
     rows = ""
     for t, m, free in w["lectures"]:
         live = t.lower().startswith("live")
         kind = '<span class="lk live">Live demo</span>' if live else ('<span class="lk pack">Reference pack</span>' if "reference pack" in t.lower() else "")
         title = t.split(": ", 1)[1] if live and ": " in t else t
         title = title[:1].upper() + title[1:]
-        tag = '<span class="tag prev">Free preview</span>' if free else ""
+        tag = preview_action(c, t, "Free preview") if free else ""
         rows += f'<li><span class="lt">{kind}{e(title)}</span>{tag}<span class="lm">{m} min</span></li>'
     rows += f'<li class="quiz"><span class="lt"><span class="lk quizk">Quiz</span>Week {i} quiz</span><span class="lm"></span></li>'
     free = f', {w["free"]} free preview{"s" if w["free"] > 1 else ""}' if w["free"] else ""
@@ -727,7 +735,12 @@ def course_body(c, crumbs):
     outcomes = "".join(f"<li>{e(o)}</li>" for o in c["outcomes"])
     aud = "".join(f'<li><b>{e(who)}</b> <span>{e(rest)}</span></li>' for who, rest in c["audience"])
     req = "".join(f"<li>{e(r)}</li>" for r in c["requirements"])
-    weeks = "".join(week_block(i, w) for i, w in enumerate(c["weeks"], 1))
+    weeks = "".join(week_block(i, w, c) for i, w in enumerate(c["weeks"], 1))
+    prev_cards = ""
+    for wi, w in enumerate(c["weeks"], 1):
+        for t, m, free in w["lectures"]:
+            if free:
+                prev_cards += f'<li><span class="pv-w">Week {wi}</span><b>{e(t[:1].upper() + t[1:])}</b><span class="pv-m">{m} min</span>{preview_action(c, t, "Watch")}</li>'
     bonus = "".join(f'<li><span class="lt">{e(t)}</span><span class="lm">{m} min</span></li>' for t, m, _ in c["bonus"])
     fl = c["free_lesson"]
     def enrol(where):
@@ -770,10 +783,11 @@ def course_body(c, crumbs):
 <div class="actions" style="margin-top:28px">{enrol("plan")}<span class="fine" style="align-self:center;margin:0">{c["free_previews"]} lectures are free to preview on Udemy.</span></div>
 </div></section>
 
-<section class="sec"><div class="wrap rail"><div class="rail-head"><h2>Try a full lesson, free</h2>
-<p class="lead">{e(fl["title"])}. The same teaching style as the course, {fl["minutes"]} minutes, on the NexagenLabs YouTube channel.</p>
-<p class="fine">The video loads from YouTube only when you press play.</p></div>
-<div>{yt_facade(fl["youtube"], fl["title"])}</div></div></section>
+<section class="sec"><div class="wrap rail"><div class="rail-head"><h2>Watch before you enrol</h2>
+<p class="lead">A full free lesson, {e(fl["title"])}, plus the {c["free_previews"]} free preview lectures from the course.</p>
+<p class="fine">Videos load from YouTube only when you press play.</p></div>
+<div>{yt_facade(fl["youtube"], fl["title"])}
+<h3 class="dir-h">Free preview lectures</h3><ul class="previews">{prev_cards}</ul></div></div></section>
 
 <section class="sec sec-alt"><div class="wrap">
 <div class="grid g-2 course-who">
@@ -787,6 +801,7 @@ def course_body(c, crumbs):
 
 {rail("Course questions", "", faq_html(faq), cls="sec sec-alt")}
 
+<dialog class="player" id="player" aria-label="Video player"><div class="player-box"><div class="player-head"><b class="player-title"></b><button class="icon-btn player-close" type="button" aria-label="Close video">&times;</button></div><div class="player-frame"></div></div></dialog>
 <section class="sec"><div class="wrap"><div class="cta-box course-cta"><div><strong>{e(c["title"])}</strong><p>{c["hours"]:g} hours, six weeks, no code. Start with the free previews.</p></div>{enrol("bottom")}</div></div></section>
 '''
     return body, faq

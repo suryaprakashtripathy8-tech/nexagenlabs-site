@@ -164,10 +164,29 @@
     f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(b.getAttribute("data-yt")) + "?autoplay=1&rel=0&modestbranding=1";
     f.title = b.getAttribute("data-yt-title") || "Video";
     f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-    f.allowFullscreen = true;
+    f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
     var box = document.createElement("div"); box.className = b.className; box.appendChild(f);
     b.replaceWith(box); track("video_play", { label: f.title });
   });
+  /* Pop-up player for free preview lectures */
+  var dlgP = document.getElementById("player");
+  function closePlayer() { if (!dlgP) return; dlgP.querySelector(".player-frame").innerHTML = ""; if (dlgP.open) dlgP.close(); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-player]"); if (!b || !dlgP) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(b.getAttribute("data-player")) + "?autoplay=1&rel=0&modestbranding=1";
+    f.title = b.getAttribute("data-player-title") || "Video";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
+    dlgP.querySelector(".player-title").textContent = f.title;
+    var frame = dlgP.querySelector(".player-frame"); frame.innerHTML = ""; frame.appendChild(f);
+    dlgP.showModal(); track("preview_play", { label: f.title });
+  });
+  if (dlgP) {
+    dlgP.querySelector(".player-close").addEventListener("click", closePlayer);
+    dlgP.addEventListener("click", function (e) { if (e.target === dlgP) closePlayer(); });
+    dlgP.addEventListener("cancel", function (e) { e.preventDefault(); closePlayer(); });
+  }
   /* Course map: open the chosen week before jumping to it */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-open-week]"); if (!a) return;

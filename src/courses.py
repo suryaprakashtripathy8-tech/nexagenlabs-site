@@ -34,6 +34,16 @@ COURSES = [
         "promo_seconds": 77,
         # A free full lesson already on the NexagenLabs YouTube channel.
         "free_lesson": {"youtube": "-2FTwWNuRac", "title": "Can you trust your AlphaFold model? pLDDT and PAE explained", "minutes": 11},
+        # Free-preview lectures on YouTube: lecture title (exactly as in "weeks") -> YouTube video ID.
+        # A lecture listed here plays in a pop-up player on the page; a free preview not listed
+        # here links to the course on Udemy, where Udemy plays its free previews.
+        "preview_videos": {
+            # "Week 1 reference pack": "",
+            # "Welcome": "",
+            # "From years to hours": "",
+            # "Live demo: set up your free AI stack": "",
+            # "Live demo: reading pLDDT and PAE": "",
+        },
         "book": "ai-for-biotech",
         "outcomes": [
             "Run a protein structure prediction in AlphaFold Server and read pLDDT and PAE well enough to say what the model does not know.",
