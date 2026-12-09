@@ -682,13 +682,10 @@ def course_map(c):
 <span class="cmap-n">Week {i}</span><span class="cmap-t">{e(w["title"])}</span><span class="cmap-m">{mins_label(w["minutes"])}</span></a>'''
     return f'<nav class="cmap" aria-label="Course map, {mins_label(total)} of lectures">{cells}</nav>'
 
-def preview_action(c, t, label="Watch free preview"):
-    vid = c.get("preview_videos", {}).get(t)
-    if vid:
-        return (f'<button class="tag prev play-prev" type="button" data-player="{vid}" data-player-title="{e(t)}">'
-                f'{icon("play")} {label}</button>')
+def preview_action(c, t, label="Free preview"):
+    """Free previews play on Udemy, not on this site."""
     return (f'<a class="tag prev play-prev" href="{c["url"]}" target="_blank" rel="noopener" data-ev="course_preview" '
-            f'data-label="{e(t)}">{icon("play")} {label} on Udemy</a>')
+            f'data-label="{e(t)}">{icon("play")} {label} {EXT}</a>')
 
 def week_block(i, w, c):
     rows = ""
@@ -740,7 +737,7 @@ def course_body(c, crumbs):
     for wi, w in enumerate(c["weeks"], 1):
         for t, m, free in w["lectures"]:
             if free:
-                prev_cards += f'<li><span class="pv-w">Week {wi}</span><b>{e(t[:1].upper() + t[1:])}</b><span class="pv-m">{m} min</span>{preview_action(c, t, "Watch")}</li>'
+                prev_cards += f'<li><span class="pv-w">Week {wi}</span><b>{e(t[:1].upper() + t[1:])}</b><span class="pv-m">{m} min</span>{preview_action(c, t, "Watch on Udemy")}</li>'
     bonus = "".join(f'<li><span class="lt">{e(t)}</span><span class="lm">{m} min</span></li>' for t, m, _ in c["bonus"])
     fl = c["free_lesson"]
     def enrol(where):
@@ -784,10 +781,10 @@ def course_body(c, crumbs):
 </div></section>
 
 <section class="sec"><div class="wrap rail"><div class="rail-head"><h2>Watch before you enrol</h2>
-<p class="lead">A full free lesson, {e(fl["title"])}, plus the {c["free_previews"]} free preview lectures from the course.</p>
-<p class="fine">Videos load from YouTube only when you press play.</p></div>
+<p class="lead">A full free lesson, {e(fl["title"])}, plays here. The {c["free_previews"]} free preview lectures from the course play on Udemy.</p>
+<p class="fine">The lesson loads from YouTube only when you press play.</p></div>
 <div>{yt_facade(fl["youtube"], fl["title"])}
-<h3 class="dir-h">Free preview lectures</h3><ul class="previews">{prev_cards}</ul></div></div></section>
+<h3 class="dir-h">Free preview lectures <small>open on Udemy</small></h3><ul class="previews">{prev_cards}</ul></div></div></section>
 
 <section class="sec sec-alt"><div class="wrap">
 <div class="grid g-2 course-who">
@@ -801,7 +798,6 @@ def course_body(c, crumbs):
 
 {rail("Course questions", "", faq_html(faq), cls="sec sec-alt")}
 
-<dialog class="player" id="player" aria-label="Video player"><div class="player-box"><div class="player-head"><b class="player-title"></b><button class="icon-btn player-close" type="button" aria-label="Close video">&times;</button></div><div class="player-frame"></div></div></dialog>
 <section class="sec"><div class="wrap"><div class="cta-box course-cta"><div><strong>{e(c["title"])}</strong><p>{c["hours"]:g} hours, six weeks, no code. Start with the free previews.</p></div>{enrol("bottom")}</div></div></section>
 '''
     return body, faq
