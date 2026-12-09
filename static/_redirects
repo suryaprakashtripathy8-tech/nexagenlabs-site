@@ -17,5 +17,7 @@ https://www.nexagenlabs.com/*  https://nexagenlabs.com/:splat  301!
 /free                 /books/                              302
 /free-guides          /books/                              302
 /certificates         /certification                       301
+/course               /courses/                            301
+/courses/ai-augmented-biotechnologist  /courses/              302
 /certificate          /certification                       301
 /verihelix/*          https://verihelix.nexagenlabs.com/:splat 301

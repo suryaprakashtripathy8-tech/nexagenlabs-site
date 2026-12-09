@@ -211,6 +211,7 @@ JOBS = [
     ("Screen a molecule", [("Tool", "Molecule Desk", "Lipinski, Veber, PAINS and Brenk from a SMILES", VH + "/tools/molecule-desk/"), ("Tool", "Protein Design Triage", "Pass, borderline or fail for designs", VH + "/tools/design-triage/"), ("Book", "AI for Biotech", "AI in drug discovery", "/books/ai-for-biotech")]),
     ("Build an AI agent for lab work", [("Code", "The Agentic Lab: Companion Code", "Twelve tested builds", "https://lab.nexagenlabs.com/"), ("Book", "The Agentic Lab", "Agents you can validate", "/books/the-agentic-lab")]),
     ("Check an ML study for leakage", [("Tool", "Data Leakage Audit", "Eight ways test data leaks into training", VH + "/tools/leakage-audit/"), ("Tool", "Clinical Metrics Calculator", "Metrics at your real prevalence", VH + "/tools/clinical-metrics/")]),
+    ("Learn AI for biotech, start to finish", [("Course", "The AI-Augmented Biotechnologist", "7.5 hours, six weeks, no code", "/courses/"), ("Free lesson", "Can you trust your AlphaFold model?", "pLDDT and PAE explained, 11 min", "/courses/"), ("Book", "AI for Biotech", "The book the course is built on", "/books/ai-for-biotech")]),
     ("Start in a new lab", [("Free guide", "A Lab RA's First 90 Days", "For new research assistants", GUM + "bench-ready"), ("Free guide", "Your First Semester in a Research Lab", "For undergraduates", GUM + "bench-ready-undergrad"), ("Free guide", "Your First Year in a Life-Science PhD", "For first-year PhD students", GUM + "bench-ready-phd")]),
 ]
 

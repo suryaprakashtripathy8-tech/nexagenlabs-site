@@ -157,6 +157,23 @@
     });
   });
 
+  /* ---------------- Videos: load YouTube only when the visitor presses play ---------------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-yt]"); if (!b) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(b.getAttribute("data-yt")) + "?autoplay=1&rel=0&modestbranding=1";
+    f.title = b.getAttribute("data-yt-title") || "Video";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    f.allowFullscreen = true;
+    var box = document.createElement("div"); box.className = b.className; box.appendChild(f);
+    b.replaceWith(box); track("video_play", { label: f.title });
+  });
+  /* Course map: open the chosen week before jumping to it */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-open-week]"); if (!a) return;
+    var d = document.getElementById(a.getAttribute("data-open-week")); if (d) d.open = true;
+  });
+
   /* ---------------- Finder ---------------- */
   $$("[data-finder]").forEach(function (f) {
     var jobs = $$(".job", f);
@@ -238,7 +255,7 @@
   /* ---------------- Search and commands (Ctrl/Cmd+K or /) ---------------- */
   var dlg = document.getElementById("search"), sInput, sList, idx = window.NX_IDX || null, sel = 0, hits = [];
   var ACTIONS = [{ t: "Switch theme", d: "Toggle between dark and light", k: "Action", run: toggleTheme, x: "dark light mode theme", f: 1 }];
-  var ORDER = ["BenchMate", "VeriHelix", "Site", "Guide", "Free guide", "Certificate", "Book", "Page", "Action", "Section", "FAQ"];
+  var ORDER = ["BenchMate", "VeriHelix", "Site", "Guide", "Course", "Free guide", "Certificate", "Book", "Page", "Action", "Section", "FAQ"];
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function openSearch() {
     if (!dlg) return; dlg.hidden = false; document.body.style.overflow = "hidden";
