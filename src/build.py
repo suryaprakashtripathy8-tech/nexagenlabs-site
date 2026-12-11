@@ -680,11 +680,17 @@ def coupon_strip(c, where):
     hidden = "" if k else " hidden"
     k = dict(k, url=coupon_url(c, k["code"])) if k else coupons[-1]
     exp = _utc(k["expires"]).strftime("%-d %b %Y")
-    return f'''<div class="coupon" data-coupons="{data}" data-list="{e(c.get("list_price", ""))}"{hidden}>
-<div class="coupon-main"><span class="coupon-off"><b data-c="discount">{k["discount"]}%</b> off</span>
-<span class="coupon-text">Coupon <button class="coupon-code" type="button" data-c="code" aria-label="Copy coupon code">{e(k["code"])}</button>
-<span class="coupon-sub"><span data-c="price">{e(k["price"])}</span> instead of {e(c.get("list_price", ""))}, valid until <time data-c="expires" datetime="{k["expires"]}">{exp}</time></span></span></div>
-<a class="btn btn-primary btn-sm" data-c="url" href="{k["url"]}" target="_blank" rel="noopener" data-ev="coupon_click" data-label="{c["slug"]}|{where}"><span data-c="cta">Get {k["discount"]}% off on Udemy</span> {EXT}</a>
+    lp = e(c.get("list_price", ""))
+    unit = lambda n, lab: f'<span class="cd-u"><b data-cd="{n}">--</b><small>{lab}</small></span>'
+    return f'''<div class="coupon" data-coupons="{data}" data-list="{lp}"{hidden}>
+<div class="coupon-main">
+<p class="coupon-price"><s class="coupon-was" aria-label="Usual price {lp}">{lp}</s> <strong class="coupon-now" data-c="price">{e(k["price"])}</strong> <span class="coupon-off"><span data-c="discount">{k["discount"]}%</span> off</span></p>
+<p class="coupon-text">Coupon <button class="coupon-code" type="button" data-c="code" aria-label="Copy coupon code">{e(k["code"])}</button></p>
+<div class="coupon-timer" role="timer" aria-label="Time left on this coupon"><span class="cd-lab">Offer ends in</span>
+<span class="cd">{unit("d", "days")}{unit("h", "hrs")}{unit("m", "min")}{unit("s", "sec")}</span></div>
+<p class="coupon-sub">Valid until <time data-c="expires" datetime="{k["expires"]}">{exp}</time></p>
+</div>
+<a class="btn btn-primary" data-c="url" href="{k["url"]}" target="_blank" rel="noopener" data-ev="coupon_click" data-label="{c["slug"]}|{where}"><span data-c="cta">Get {k["discount"]}% off on Udemy</span> {EXT}</a>
 </div>'''
 
 def coupon_page():
