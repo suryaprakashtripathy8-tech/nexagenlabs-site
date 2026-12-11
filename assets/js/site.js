@@ -168,6 +168,27 @@
     var box = document.createElement("div"); box.className = b.className; box.appendChild(f);
     b.replaceWith(box); track("video_play", { label: f.title });
   });
+  /* Coupon bar: show the coupon valid right now (in this visitor's browser), hide when none is */
+  $$("[data-coupons]").forEach(function (bar) {
+    var list = []; try { list = JSON.parse(bar.getAttribute("data-coupons")); } catch (e) { }
+    var now = Date.now(), k = null;
+    list.forEach(function (c) { if (Date.parse(c.starts) <= now && now < Date.parse(c.expires) && (!k || c.starts > k.starts)) k = c; });
+    if (!k) { bar.hidden = true; return; }
+    bar.hidden = false;
+    var set = function (n, v) { var el = bar.querySelector('[data-c="' + n + '"]'); if (el) el.textContent = v; return el; };
+    set("discount", k.discount + "%"); set("code", k.code); set("price", k.price);
+    var t = set("expires", new Date(k.expires).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+    if (t) t.setAttribute("datetime", k.expires);
+    var a = bar.querySelector('[data-c="url"]'); if (a) a.href = k.url;
+    set("cta", "Get " + k.discount + "% off on Udemy");
+    var code = bar.querySelector(".coupon-code");
+    if (code) code.addEventListener("click", function () {
+      var done = function () { code.classList.add("copied"); code.textContent = "Copied"; setTimeout(function () { code.classList.remove("copied"); code.textContent = k.code; }, 1400); };
+      try { navigator.clipboard.writeText(k.code).then(done, function () { }); } catch (e) { }
+      track("coupon_copy", { label: k.code });
+    });
+  });
+
   /* Course map: open the chosen week before jumping to it */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-open-week]"); if (!a) return;
