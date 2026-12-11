@@ -33,6 +33,14 @@ COURSES = [
         # Free-preview lectures always link to Udemy, which plays them there.
         "promo_youtube": "8US3W2f4lvM",
         "promo_seconds": 77,
+        "list_price": "$49.99",
+        # Udemy coupons, newest last. Times are UTC, copied from the Udemy Promotions page
+        # (Udemy shows Pacific time: 2:30 AM PST = 10:30 UTC). The site shows whichever
+        # coupon is valid at the moment a visitor opens the page, and hides the button when
+        # none is. The monthly scheduled task appends the next coupon here on the 3rd.
+        "coupons": [
+            {"code": "AIBIOTECH-YT", "price": "$12.99", "discount": 74, "starts": "2026-12-07T10:30:00Z", "expires": "2027-01-07T10:30:00Z"},
+        ],
         # A free full lesson already on the NexagenLabs YouTube channel.
         "free_lesson": {"youtube": "-2FTwWNuRac", "title": "Can you trust your AlphaFold model? pLDDT and PAE explained", "minutes": 11},
         "book": "ai-for-biotech",

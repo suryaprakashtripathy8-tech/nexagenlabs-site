@@ -391,7 +391,7 @@ def home_course_band():
         return ""
     c = COURSES[0]
     return f'''<section class="sec sec-alt"><div class="wrap course-band">
-<div>{promo_slot(c)}</div>
+<div>{promo_slot(c)}{coupon_strip(c, "home")}</div>
 <div><p class="kicker">New course on Udemy</p><h2>{e(c["title"])}</h2>
 <p class="lead">{e(c["headline"])} Six weeks of short lectures and live demos in free browser tools.</p>
 <ul class="facts" style="margin:0 0 24px;border:0;padding:0"><li><b>{c["hours"]:g}</b>hours</li><li><b>{c["lectures"]}</b>lectures</li><li><b>{c["quizzes"]}</b>quizzes</li><li><b>{c["free_previews"]}</b>free previews</li></ul>
@@ -654,6 +654,52 @@ def certification():
          "Earn free certificates in bench skills and AI for biotech: three BenchMate Technique Quiz certificates (Bench Fundamentals, Buffer Preparation, Dilution Mastery) and four verifiable VeriHelix tracks. No login.",
          body, schema=ld(ORG, items, crumbs_ld([("Home","/"),("Free Certification","/certification")]), faq_ld(faq)), active="/certification", priority="0.85")
 
+# ------------------------------------------------------------------ coupons
+from datetime import datetime, timezone
+
+def _utc(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+def coupon_url(c, code):
+    return f'{c["url"]}?couponCode={code}'
+
+def active_coupon(c, now=None):
+    """Coupon valid at `now` (UTC); the one that started most recently wins."""
+    now = now or datetime.now(timezone.utc)
+    live = [k for k in c.get("coupons", []) if _utc(k["starts"]) <= now < _utc(k["expires"])]
+    return max(live, key=lambda k: k["starts"]) if live else None
+
+def coupon_strip(c, where):
+    """Coupon bar under the promo video. Rendered with the coupon valid at build time;
+    site.js re-picks the valid coupon in the visitor's browser and hides the bar when none is."""
+    coupons = [dict(k, url=coupon_url(c, k["code"])) for k in c.get("coupons", [])]
+    if not coupons:
+        return ""
+    k = active_coupon(c)
+    data = e(json.dumps(coupons, separators=(",", ":")))
+    hidden = "" if k else " hidden"
+    k = dict(k, url=coupon_url(c, k["code"])) if k else coupons[-1]
+    exp = _utc(k["expires"]).strftime("%-d %b %Y")
+    return f'''<div class="coupon" data-coupons="{data}" data-list="{e(c.get("list_price", ""))}"{hidden}>
+<div class="coupon-main"><span class="coupon-off"><b data-c="discount">{k["discount"]}%</b> off</span>
+<span class="coupon-text">Coupon <button class="coupon-code" type="button" data-c="code" aria-label="Copy coupon code">{e(k["code"])}</button>
+<span class="coupon-sub"><span data-c="price">{e(k["price"])}</span> instead of {e(c.get("list_price", ""))}, valid until <time data-c="expires" datetime="{k["expires"]}">{exp}</time></span></span></div>
+<a class="btn btn-primary btn-sm" data-c="url" href="{k["url"]}" target="_blank" rel="noopener" data-ev="coupon_click" data-label="{c["slug"]}|{where}"><span data-c="cta">Get {k["discount"]}% off on Udemy</span> {EXT}</a>
+</div>'''
+
+def coupon_page():
+    """/coupon: a permanent link (for YouTube descriptions and pinned comments) that always
+    forwards to the coupon valid right now, or to the course if none is."""
+    c = COURSES[0]
+    coupons = [dict(k, url=coupon_url(c, k["code"])) for k in c.get("coupons", [])]
+    js = json.dumps({"coupons": coupons, "fallback": c["url"]}, separators=(",", ":")).replace("</", "<\\/")
+    body = f'''<section class="page-hero"><div class="wrap center" style="max-width:640px">
+<h1>Taking you to the course</h1>
+<p class="lead" style="margin-inline:auto">Opening {e(c["title"])} on Udemy with this month's coupon.</p>
+<div class="actions" style="justify-content:center"><a class="btn btn-primary" id="coupon-go" href="{c["url"]}">Continue to Udemy {EXT}</a><a class="btn btn-ghost" href="/courses/">About the course</a></div></div></section>
+<script>(function(){{var d={js},n=Date.now(),best=null;d.coupons.forEach(function(k){{if(Date.parse(k.starts)<=n&&n<Date.parse(k.expires)&&(!best||k.starts>best.starts))best=k;}});var u=best?best.url:d.fallback;var a=document.getElementById("coupon-go");if(a)a.href=u;location.replace(u);}})();</script>'''
+    page("/coupon", f'Coupon: {c["title"]} | NexagenLabs', f'This month\'s coupon for {c["title"]} on Udemy.', body, noindex=True)
+
 # ------------------------------------------------------------------ courses
 def mins_label(m):
     h, mm = divmod(int(round(m)), 60)
@@ -757,7 +803,7 @@ def course_body(c, crumbs):
 <div class="actions rise">{enrol("hero")}<a class="btn btn-ghost" href="#plan">See the weekly plan</a></div>
 <ul class="facts rise"><li><b>{c["hours"]:g}</b>hours</li><li><b>{c["lectures"]}</b>lectures</li><li><b>{n_live}</b>live demos</li><li><b>{c["quizzes"]}</b>quizzes</li><li><b>0</b>code</li></ul>
 </div>
-<div class="rise course-promo">{promo_slot(c)}</div>
+<div class="rise course-promo">{promo_slot(c)}{coupon_strip(c, "course-hero")}</div>
 </div></div></section>
 
 <section class="sec"><div class="wrap rail"><div class="rail-head"><h2>What you will be able to do</h2>
@@ -1191,7 +1237,7 @@ if __name__ == "__main__":
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
-    home(); tools(); benchmate(); verihelix(); certification(); courses(); books_index()
+    home(); tools(); benchmate(); verihelix(); certification(); courses(); coupon_page(); books_index()
     for b in BOOKS: book_page(b)
     guides_index()
     for g in GUIDES: guide_page(g)
