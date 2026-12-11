@@ -168,24 +168,45 @@
     var box = document.createElement("div"); box.className = b.className; box.appendChild(f);
     b.replaceWith(box); track("video_play", { label: f.title });
   });
-  /* Coupon bar: show the coupon valid right now (in this visitor's browser), hide when none is */
+  /* Coupon bar: show the coupon valid right now (in this visitor's browser), count down to its
+     expiry, and move to the next coupon (or hide the bar) the moment it ends */
   $$("[data-coupons]").forEach(function (bar) {
     var list = []; try { list = JSON.parse(bar.getAttribute("data-coupons")); } catch (e) { }
-    var now = Date.now(), k = null;
-    list.forEach(function (c) { if (Date.parse(c.starts) <= now && now < Date.parse(c.expires) && (!k || c.starts > k.starts)) k = c; });
-    if (!k) { bar.hidden = true; return; }
-    bar.hidden = false;
+    var k = null, timer = null;
     var set = function (n, v) { var el = bar.querySelector('[data-c="' + n + '"]'); if (el) el.textContent = v; return el; };
-    set("discount", k.discount + "%"); set("code", k.code); set("price", k.price);
-    var t = set("expires", new Date(k.expires).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
-    if (t) t.setAttribute("datetime", k.expires);
-    var a = bar.querySelector('[data-c="url"]'); if (a) a.href = k.url;
-    set("cta", "Get " + k.discount + "% off on Udemy");
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    var pick = function () {
+      var now = Date.now(), best = null;
+      list.forEach(function (c) { if (Date.parse(c.starts) <= now && now < Date.parse(c.expires) && (!best || c.starts > best.starts)) best = c; });
+      return best;
+    };
+    var tick = function () {
+      var left = k ? Date.parse(k.expires) - Date.now() : 0;
+      if (left <= 0) { show(); return; }
+      var s = Math.floor(left / 1000), cd = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+      Object.keys(cd).forEach(function (u) { var el = bar.querySelector('[data-cd="' + u + '"]'); if (el) el.textContent = u === "d" ? cd.d : pad(cd[u]); });
+      var t = bar.querySelector(".coupon-timer");
+      if (t) { t.setAttribute("aria-label", cd.d + " days " + cd.h + " hours " + cd.m + " minutes left on this coupon"); t.classList.toggle("urgent", left < 3 * 86400000); }
+    };
+    var show = function () {
+      k = pick();
+      if (!k) { bar.hidden = true; if (timer) clearInterval(timer); timer = null; return; }
+      bar.hidden = false;
+      set("discount", k.discount + "%"); set("code", k.code); set("price", k.price);
+      var t = set("expires", new Date(k.expires).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+      if (t) t.setAttribute("datetime", k.expires);
+      var a = bar.querySelector('[data-c="url"]'); if (a) a.href = k.url;
+      set("cta", "Get " + k.discount + "% off on Udemy");
+      tick();
+      if (!timer) timer = setInterval(tick, 1000);
+    };
+    show();
     var code = bar.querySelector(".coupon-code");
     if (code) code.addEventListener("click", function () {
-      var done = function () { code.classList.add("copied"); code.textContent = "Copied"; setTimeout(function () { code.classList.remove("copied"); code.textContent = k.code; }, 1400); };
-      try { navigator.clipboard.writeText(k.code).then(done, function () { }); } catch (e) { }
-      track("coupon_copy", { label: k.code });
+      if (!k) return;
+      var c = k.code, done = function () { code.classList.add("copied"); code.textContent = "Copied"; setTimeout(function () { code.classList.remove("copied"); code.textContent = k ? k.code : c; }, 1400); };
+      try { navigator.clipboard.writeText(c).then(done, function () { }); } catch (e) { }
+      track("coupon_copy", { label: c });
     });
   });
 
