@@ -1,0 +1,63 @@
+{
+  "issue": 1,
+  "slug": "issue-01-sample",
+  "date": "2026-12-20",
+  "draft": true,
+  "title": "SAMPLE: Issue headline that names this week's biggest change",
+  "description": "SAMPLE: One or two sentences for Google and social previews. Say what changed this week and who it helps. Keep it under 155 characters.",
+  "hero": {
+    "image": "",
+    "image_alt": "",
+    "image_caption": ""
+  },
+  "highlights": [
+    { "value": "3", "label": "stories worth your time this week" },
+    { "value": "1", "label": "bench tip you can use on Monday" },
+    { "value": "5 min", "label": "to read the whole issue" }
+  ],
+  "editor_note": [
+    "SAMPLE: Open with one short paragraph in first person. What did you notice this week, as someone who has worked at the bench? Keep it plain and direct.",
+    "SAMPLE: A second short paragraph is optional. Tell the reader what is in this issue and why it is worth five minutes."
+  ],
+  "news": [
+    {
+      "tag": "AI tools",
+      "title": "SAMPLE: Story headline in plain words",
+      "summary": "SAMPLE: Two or three sentences in your own words on what happened. No copied text from the source. Add **bold** for the one fact that matters most.",
+      "take": "SAMPLE: Your view as a lab person. What does this change for someone running experiments, or why it does not matter yet.",
+      "source_name": "Source name",
+      "source_url": "https://example.com/source-article",
+      "image": "",
+      "image_alt": "",
+      "image_caption": ""
+    },
+    {
+      "tag": "Methods",
+      "title": "SAMPLE: Second story headline",
+      "summary": "SAMPLE: Short summary in your own words, with a link inside the text if useful, like [the preprint](https://example.com/preprint).",
+      "take": "SAMPLE: Practical angle. Cost, time saved, a protocol step it affects, or a caution.",
+      "source_name": "Source name",
+      "source_url": "https://example.com/second-source"
+    },
+    {
+      "tag": "Careers & funding",
+      "title": "SAMPLE: Third story headline",
+      "summary": "SAMPLE: A fellowship, a deadline, a policy change or a dataset release that lab people should know about.",
+      "take": "SAMPLE: Who should act on this, and by when.",
+      "source_name": "Source name",
+      "source_url": "https://example.com/third-source"
+    }
+  ],
+  "bench_tip": {
+    "title": "Keep the units identical on both sides of C1V1 = C2V2",
+    "body": [
+      "Most dilution mistakes are not arithmetic mistakes. They are unit mistakes. If the stock is in mM and the target is in µM, the answer comes out 1000 times off and nothing in the formula warns you.",
+      "Convert both concentrations to the same unit first, and both volumes to the same unit, then solve. A quick check: the volume of stock you take should always be smaller than the final volume. If it is not, a unit is wrong."
+    ],
+    "tool_name": "Check your dilution in BenchMate",
+    "tool_url": "https://benchmate.nexagenlabs.com"
+  },
+  "closing": [
+    "SAMPLE: One or two lines to close. Ask readers to reply with what they are stuck on at the bench this week, so the next tip comes from them."
+  ]
+}

@@ -10,6 +10,7 @@ from data import (SITE, BM, VH, BENCHMATE_TOOLS, VERIHELIX_TOOLS, VERIHELIX_GROU
                   FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS)
 from guides import GUIDES
 from courses import COURSES
+import labnews
 
 PREVIEW = os.environ.get("NX_PREVIEW") == "1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +23,7 @@ CSS_V = _h("assets/css/site.css")
 JS_V = _h("assets/js/site.js")
 PAGES = []      # (path, priority) for the sitemap
 RENDERED = []   # (path, title, body) for the preview bundle
+LAB_NEWS = []   # published Lab News issues, newest first (for search and llms.txt)
 e = html.escape
 AUTHOR = SITE["founder"]
 
@@ -44,7 +46,7 @@ ARROW = icon("arrow")
 
 LOGO = '<img class="brand-mark" src="/assets/img/logo-mark-96.webp" alt="" width="34" height="34">'
 KIT = "/assets/kit/nexagenlabs-bench-starter-kit.pdf"
-NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/certification", "Free Certification"), ("/about", "About")]
+NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/lab-news/", "Lab News"), ("/certification", "Free Certification"), ("/about", "About")]
 
 def book_by(slug):
     return next(b for b in BOOKS if b["slug"] == slug)
@@ -95,7 +97,7 @@ def chrome_html():
 <div class="actions"><button class="btn btn-primary btn-sm" data-consent="yes">Accept analytics</button><button class="btn btn-ghost btn-sm" data-consent="no">Decline</button></div>
 </div>'''
 
-def page(path, title, desc, body, *, schema="", og_type="website", og_image=None, active=None, priority="0.7", noindex=False):
+def page(path, title, desc, body, *, schema="", og_type="website", og_image=None, active=None, priority="0.7", noindex=False, lastmod=None):
     RENDERED.append((path, title, body, active))
     if PREVIEW:
         return
@@ -154,7 +156,7 @@ def page(path, title, desc, body, *, schema="", og_type="website", og_image=None
 </html>'''
     write(path, doc)
     if not noindex:
-        PAGES.append((path, priority))
+        PAGES.append((path, priority, lastmod or TODAY))
 
 def footer():
     tools = "".join(f'<li><a href="{p["page"] or p["url"]}">{e(p["name"].split(": ")[0])}</a></li>' for p in PROPERTIES)
@@ -1142,6 +1144,7 @@ def search_items():
                               ("/guides/", "All guides", "Lab calculation guides", 1), ("/starter-kit", "Bench Starter Kit (free PDF)", "Printable lab cheat sheets", 1),
                               ("/certification", "Free Certification", "Free certificates from BenchMate and VeriHelix", 1),
                               ("/courses/", "Courses", "Video courses on AI for biology and biotech", 1),
+                              ("/lab-news/", "Lab News", "Weekly digest: lab science, AI tools and a bench tip", 1),
                               ("/", "Home", "NexagenLabs research tools hub", 0), ("/about", "About Suryaprakash Tripathy", "Founder, credentials, research", 0),
                               ("/contact", "Contact", "Questions, bugs, collaboration", 0), ("/privacy", "Privacy", "How data is handled", 0)]:
         add(t=title, u=path, d=d, k="Page", f=f, w=1)
@@ -1159,6 +1162,8 @@ def search_items():
         add(t=c["title"], u="/courses/", d=c["headline"], k="Course", x="course udemy video lessons ai biotech alphafold crispr single-cell " + c["subtitle"], w=3, f=1)
         for i, wk in enumerate(c["weeks"], 1):
             add(t=f'Week {i}: {wk["title"]}', u=f"/courses/#week-{i}", d=wk["focus"], k="Course", x="course week " + " ".join(t for t, *_ in wk["lectures"]), w=0)
+    for i in LAB_NEWS:
+        add(t=labnews.plain(i["title"]), u=labnews.url_of(i), d=i["description"], k="Lab News", x="lab news weekly issue " + " ".join(n.get("tag", "") for n in i["news"]), w=1)
     for fb in FREE_BOOKS:
         add(t=fb["title"], u=fb["url"], d=f'{fb["series"]}. {fb["desc"]}', k="Free guide", x="free pdf download bench ready " + fb["for"], w=2)
     for g in GUIDES:
@@ -1173,7 +1178,7 @@ def search_items():
 
 # ------------------------------------------------------------------ SEO files
 def seo_files():
-    urls = "".join(f'<url><loc>{U}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>' for p, pr in PAGES)
+    urls = "".join(f'<url><loc>{U}{p}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>' for p, pr, lm in PAGES)
     write("/sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /thanks\n\nSitemap: {U}/sitemap.xml\nSitemap: {BM}/sitemap.xml\n")
     items = "".join(f'<item><title>{e(g["title"])}</title><link>{U}/guides/{g["slug"]}</link><guid>{U}/guides/{g["slug"]}</guid><pubDate>{date.fromisoformat(g["date"]).strftime("%a, %d %b %Y")} 00:00:00 +0000</pubDate><description>{e(g["description"])}</description></item>' for g in GUIDES)
@@ -1188,6 +1193,7 @@ def seo_files():
         ["", "## Guides"] + [f"- [{g['title']}]({U}/guides/{g['slug']}): {g['description']}" for g in GUIDES] + \
         ["", "## Free guides"] + [f"- [{f['series']}: {f['title']}]({f['url']}): {f['desc']}" for f in FREE_BOOKS] + \
         ["", "## Courses"] + [f"- [{c['title']}: {c['subtitle']}]({U}/courses/): {c['headline']} {c['hours']:g} hours on Udemy." for c in COURSES] + \
+        ["", "## Lab News", f"- [Lab News]({U}/lab-news/): {labnews.TAGLINE}"] + [f"- [{labnews.plain(i['title'])}]({U}{labnews.url_of(i)}): {i['description']}" for i in LAB_NEWS] + \
         ["", "## Books"] + [f"- [{b['title']}: {b['subtitle']}]({U}/books/{b['slug']})" for b in BOOKS] + \
         ["", "## About", f"- [{AUTHOR}]({U}/about): biotechnology researcher and author; founder of NexagenLabs."]
     write("/llms.txt", "\n".join(lines) + "\n")
@@ -1247,6 +1253,7 @@ if __name__ == "__main__":
     for b in BOOKS: book_page(b)
     guides_index()
     for g in GUIDES: guide_page(g)
+    LAB_NEWS[:] = labnews.build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, SITE.get("kit_form_id"))
     about(); contact(); privacy(); thanks(); notfound(); starter_kit(); kit_download()
     static()
     if PREVIEW:
