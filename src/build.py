@@ -1312,6 +1312,53 @@ def static():
         if os.path.exists(sp):
             shutil.copy(sp, os.path.join(OUT, f))
 
+# ------------------------------------------------------------------ content security policy
+CSP_HOSTS = {
+    "script": ["https://www.googletagmanager.com"],
+    "img": ["data:", "https://m.media-amazon.com", "https://img-c.udemycdn.com", "https://i.ytimg.com",
+            "https://www.googletagmanager.com", "https://*.google-analytics.com"],
+    "connect": ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"],
+    "frame": ["https://www.youtube-nocookie.com"],
+    "form": ["https://app.kit.com"],
+}
+
+def csp_header():
+    """Builds the Content-Security-Policy from the finished pages: every inline <script> and inline
+    event handler is allowed by its SHA-256 hash, so nothing else can run. Appended to _headers."""
+    import base64, hashlib, re as _re
+    hs, hh = set(), set()
+    h = lambda t: "'sha256-" + base64.b64encode(hashlib.sha256(t.encode()).digest()).decode() + "'"
+    for d, _, fs in os.walk(OUT):
+        for f in fs:
+            if not f.endswith(".html"):
+                continue
+            html = open(os.path.join(d, f), encoding="utf-8").read()
+            for m in _re.finditer(r"<script(\s[^>]*)?>(.*?)</script>", html, _re.S):
+                attrs = m.group(1) or ""
+                if "src=" in attrs or "ld+json" in attrs:
+                    continue
+                hs.add(h(m.group(2)))
+            for m in _re.finditer(r'\son[a-z]+="([^"]*)"', html):
+                hh.add(h(html_unescape(m.group(1))))
+    pol = ["default-src 'self'",
+           "script-src 'self' " + " ".join(sorted(hs)) + (" 'unsafe-hashes' " + " ".join(sorted(hh)) if hh else "") + " " + " ".join(CSP_HOSTS["script"]),
+           "style-src 'self' 'unsafe-inline'",
+           "img-src 'self' " + " ".join(CSP_HOSTS["img"]),
+           "font-src 'self'",
+           "connect-src 'self' " + " ".join(CSP_HOSTS["connect"]),
+           "frame-src " + " ".join(CSP_HOSTS["frame"]),
+           "form-action 'self' " + " ".join(CSP_HOSTS["form"]),
+           "frame-ancestors 'self'", "base-uri 'self'", "object-src 'none'", "upgrade-insecure-requests"]
+    hp = os.path.join(OUT, "_headers")
+    txt = open(hp).read()
+    txt = txt.replace("/*\n", "/*\n  Content-Security-Policy: " + "; ".join(pol) + "\n  Cross-Origin-Opener-Policy: same-origin\n", 1)
+    open(hp, "w").write(txt)
+    return len(hs), len(hh)
+
+def html_unescape(v):
+    import html as _h
+    return _h.unescape(v)
+
 # ------------------------------------------------------------------ preview bundle (one HTML file, hash-routed)
 def pv_id(path):
     return "home" if path == "/" else path.strip("/").replace(".html", "").replace("/", "-")
@@ -1367,4 +1414,5 @@ if __name__ == "__main__":
     else:
         write("/search-index.json", json.dumps(search_items(), ensure_ascii=False, separators=(",", ":")))
         seo_files()
-        print(f"Built {len(PAGES)} indexable pages → {OUT}")
+        ns, nh = csp_header()
+        print(f"Built {len(PAGES)} indexable pages → {OUT} (CSP: {ns} script hashes, {nh} handler hashes)")
