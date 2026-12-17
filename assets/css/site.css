@@ -686,3 +686,6 @@ main>.wrap.ln-col:last-child{padding-bottom:72px}
   .ln-stat-v{font-size:1.5rem}
   .ln-stat-l{font-size:.8rem}
 }
+.ln-fig-hero{margin-top:28px}
+.ln-fig-tip{max-width:440px;margin:6px 0 20px}
+.ln-fig img{height:auto}

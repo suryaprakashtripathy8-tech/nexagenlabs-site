@@ -116,30 +116,58 @@ def load():
 
 # ------------------------------------------------------------------ shared parts
 def subscribe(where, form_id):
-    ready = form_id and form_id != KIT_PLACEHOLDER
-    off = "" if ready else " disabled"
+    """Kit form once SITE['kit_form_id'] is set; until then a Netlify form named "lab-news"
+    (sign-ups appear in Netlify > Forms and can be exported to Kit as CSV)."""
     rss = f'<a href="{SECTION}feed.xml">RSS feed</a>'
-    note = (f"Free. One email a week. Unsubscribe with one click. Prefer a reader? Use the {rss}." if ready
-            else f"Email sign-up opens soon. Until then, follow along here or with the {rss}.")
+    field = (f'<label class="ln-sr" for="ln-email-{where}">Email address</label>'
+             f'<input id="ln-email-{where}" type="email" name="email_address" placeholder="you@university.edu" required autocomplete="email">'
+             '<button class="btn btn-primary" type="submit">Subscribe</button>')
+    if form_id and form_id != KIT_PLACEHOLDER:
+        form = (f'<form class="ln-form" action="https://app.kit.com/forms/{e(form_id)}/subscriptions" method="post">{field}'
+                f'<p class="fine">Free. One email a week. Unsubscribe with one click. Prefer a reader? Use the {rss}.</p></form>')
+    else:
+        form = (f'<form class="ln-form" name="lab-news" method="POST" data-netlify="true" netlify-honeypot="company" action="/thanks" '
+                f'data-ok="You are in. Lab News will reach your inbox every week.">'
+                f'<input type="hidden" name="form-name" value="lab-news"><input type="hidden" name="source" value="{where}">'
+                f'<p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>{field}'
+                f'<p class="form-status fine" role="status" aria-live="polite"></p>'
+                f'<p class="fine">Free. One email a week. Unsubscribe any time. Prefer a reader? Use the {rss}.</p></form>')
     return f'''<section class="ln-subscribe" id="subscribe" aria-labelledby="sub-{where}">
 <div><h2 id="sub-{where}">Get Lab News in your inbox</h2>
 <p>{e(TAGLINE)}</p></div>
-<form class="ln-form" action="https://app.kit.com/forms/{e(form_id or KIT_PLACEHOLDER)}/subscriptions" method="post" data-ev="labnews_subscribe" data-label="{where}">
-<label class="ln-sr" for="ln-email-{where}">Email address</label>
-<input id="ln-email-{where}" type="email" name="email_address" placeholder="you@university.edu" required autocomplete="email"{off}>
-<button class="btn btn-primary" type="submit"{off}>Subscribe</button>
-<p class="fine">{note}</p>
-</form></section>'''
+{form}</section>'''
 
 def byline(prefix, extra=""):
     return (f'<p class="byline"><img class="avatar" src="/assets/img/suryaprakash-tripathy-96.webp" alt="" width="40" height="40">'
             f'<span>{prefix} <a href="/about">Suryaprakash Tripathy</a>, {e(AUTHOR_ROLE)}{extra}</span></p>')
 
-def figure(src, alt, cap, cls="ln-fig"):
+def img_size(src):
+    """Width and height of a local PNG or WebP under the repo, so the browser reserves space."""
+    import struct
+    path = os.path.join(ROOT, src.lstrip("/"))
+    try:
+        b = open(path, "rb").read(64)
+    except OSError:
+        return None
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", b[16:24])
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        if b[12:16] == b"VP8X":
+            return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+        if b[12:16] == b"VP8 ":
+            w, h = struct.unpack("<HH", b[26:30]); return w & 0x3FFF, h & 0x3FFF
+        if b[12:16] == b"VP8L":
+            v = int.from_bytes(b[21:25], "little"); return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+    return None
+
+def figure(src, alt, cap, cls="ln-fig", eager=False):
     if not src:
         return ""
     fc = f"<figcaption>{inline(cap)}</figcaption>" if cap else ""
-    return f'<figure class="{cls}"><img src="{e(src)}" alt="{e(alt or "")}" loading="lazy" width="1200" height="675">{fc}</figure>'
+    wh = img_size(src) if not src.startswith("http") else None
+    dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
+    load = ' fetchpriority="high"' if eager else ' loading="lazy"'
+    return f'<figure class="{cls}"><img src="{e(src)}" alt="{e(alt or "")}"{load} decoding="async"{dims}>{fc}</figure>'
 
 
 # ------------------------------------------------------------------ issue page
@@ -170,14 +198,14 @@ def issue_body(i, prev, nxt, crumbs_html, form_id):
 <h1>{inline(i["title"])}</h1>
 <p class="lead">{inline(i["description"])}</p>
 {byline("By", f". {read_mins(i)} min read")}
-{figure(hero.get("image"), hero.get("image_alt"), hero.get("image_caption"), "ln-fig ln-fig-hero")}
+{figure(hero.get("image"), hero.get("image_alt"), hero.get("image_caption"), "ln-fig ln-fig-hero", eager=True)}
 </div></header>
 <div class="wrap ln-col">
 {f'<div class="ln-stats">{stats}</div>' if stats else ""}
 {f'<section class="ln-note"><h2 class="ln-h2">This week</h2>{p(i["editor_note"])}</section>' if i.get("editor_note") else ""}
 <section class="ln-stories" aria-labelledby="what-changed"><h2 class="ln-h2" id="what-changed">What changed</h2>{stories}</section>
 <section class="ln-tip" aria-labelledby="tip-h"><span class="kicker">Bench tip of the week</span>
-<h2 id="tip-h">{inline(t["title"])}</h2>{p(t.get("body"))}{tool}</section>
+<h2 id="tip-h">{inline(t["title"])}</h2>{p(t.get("body"))}{figure(t.get("image"), t.get("image_alt"), t.get("image_caption"), "ln-fig ln-fig-tip")}{tool}</section>
 {f'<section class="ln-close">{p(i["closing"])}<p class="ln-sign">Suryaprakash</p></section>' if i.get("closing") else ""}
 {subscribe("issue", form_id)}
 {pager}
@@ -228,12 +256,14 @@ def archive_ld(published, U):
 def email_html(i, U):
     c = {"ink": "#0e1829", "muted": "#5d6c83", "line": "#e1e6ee", "accent": "#087a69", "blue": "#1f5fc4", "bg": "#f4f6fa"}
     serif = "Georgia,'Times New Roman',serif"
+    IMG = lambda src, alt: (f'<img src="{src if src.startswith("http") else U + src}" alt="{e(alt or "")}" width="536" '
+                            f'style="display:block;width:100%;max-width:536px;height:auto;border-radius:8px;border:1px solid {c["line"]};margin:0 0 14px">') if src else ""
     P = lambda v: "".join(f'<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:{c["ink"]}">{inline(t)}</p>' for t in paras(v))
     stories = "".join(f'''
 <tr><td style="padding:22px 0;border-top:1px solid {c["line"]}">
 <p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">{num(n)} · {e(s.get("tag") or "Update")}</p>
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(s["title"])}</h2>
-{P(s.get("summary"))}
+{IMG(s.get("image"), s.get("image_alt"))}{P(s.get("summary"))}
 {f'<div style="border-left:3px solid {c["blue"]};padding:4px 0 4px 14px;margin:0 0 12px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:{c["blue"]}">Why it matters at the bench</p>{P(s["take"])}</div>' if s.get("take") else ""}
 <p style="margin:0;font-size:14px;color:{c["muted"]}">Source: <a href="{e(s["source_url"])}" style="color:{c["accent"]}">{e(s.get("source_name") or host(s["source_url"]))}</a></p>
 </td></tr>''' for n, s in enumerate(i["news"], 1))
@@ -250,14 +280,14 @@ def email_html(i, U):
 <tr><td>
 <p style="margin:0 0 8px;font-size:13px;color:{c["muted"]}">{NAME} · Issue {num(i["issue"])} · {fmt_date(i["date"])}</p>
 <h1 style="margin:0 0 14px;font-family:{serif};font-weight:600;font-size:28px;line-height:1.2;color:{c["ink"]}">{inline(i["title"])}</h1>
-{P(i.get("editor_note"))}
+{IMG((i.get("hero") or {}).get("image"), (i.get("hero") or {}).get("image_alt"))}{P(i.get("editor_note"))}
 <p style="margin:0 0 6px;font-size:14px"><a href="{web}" style="color:{c["accent"]}">Read this issue on the web</a></p>
 </td></tr>
 {stories}
 <tr><td style="padding:22px;background:#eef8f6;border:1px solid #cfe9e4;border-radius:10px">
 <p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">Bench tip of the week</p>
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(t["title"])}</h2>
-{P(t.get("body"))}{btn}
+{P(t.get("body"))}{IMG(t.get("image"), t.get("image_alt"))}{btn}
 </td></tr>
 <tr><td style="padding-top:22px">{P(i.get("closing"))}<p style="margin:0;font-family:{serif};font-style:italic;font-size:18px;color:{c["ink"]}">Suryaprakash</p>
 <p style="margin:18px 0 0;font-size:13px;color:{c["muted"]}">Suryaprakash Tripathy, {e(AUTHOR_ROLE)}. <a href="{U}{SECTION}" style="color:{c["muted"]}">All issues</a></p></td></tr>
@@ -302,5 +332,5 @@ def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id):
          lastmod=published[0]["date"] if published else None)
     write(SECTION + "feed.xml", feed_xml(published, U))
     if not form_id or form_id == KIT_PLACEHOLDER:
-        print("  reminder: paste the Kit form ID into SITE['kit_form_id'] in src/data.py so Subscribe works")
+        print("  note: Lab News sign-ups go to Netlify Forms until SITE['kit_form_id'] is set in src/data.py")
     return published

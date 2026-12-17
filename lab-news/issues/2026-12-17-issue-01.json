@@ -1,0 +1,100 @@
+{
+  "issue": 1,
+  "slug": "issue-01-alphafold-kinome",
+  "date": "2026-12-17",
+  "draft": false,
+  "title": "AlphaFold now names the kinase behind your phosphosite",
+  "description": "AlphaFold Kinome ranks kinases for 150M+ sites, CellGemma predicts drug responses, a codon model lifts expression, and NIH funding holds to March.",
+  "hero": {
+    "image": "/assets/img/lab-news/2026-12-17-alphafold-kinome-rpb1.webp",
+    "image_alt": "AlphaFold Database annotations viewer for yeast RNA polymerase II subunit RPB1, showing predicted phosphorylation sites as purple lollipops along the sequence and as purple spheres on the 3D structure, coloured by confidence tier.",
+    "image_caption": "Predicted phosphorylation sites on yeast RPB1 (AF-P04050-F1), coloured by site trust tier. Screenshot: [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/entry/P04050), EMBL-EBI. Kinome predictions are CC BY-NC."
+  },
+  "highlights": [
+    { "value": "150M+", "label": "kinase predictions now free in the AlphaFold Database" },
+    { "value": "~4x", "label": "GFP expression from AI-designed codons in human cells" },
+    { "value": "18.7%", "label": "of NIH grant continuations paid over 30 days late, 2025 to mid-2026" }
+  ],
+  "editor_note": [
+    "Welcome to the first Lab News. Every week I go through what changed in lab science and AI tools, keep only what could change how you work at the bench, and say plainly what I would do with it.",
+    "This week the AI news is unusually practical. Three releases touch things we do all the time: chasing the kinase behind a phosphosite, choosing which drugs to test on a cell line, and getting a stubborn protein to express. There is also news on US funding that anyone paid from an NIH grant should read, and a weighing mistake I have seen ruin more stocks than any calculation error."
+  ],
+  "news": [
+    {
+      "tag": "AI tools",
+      "title": "AlphaFold now ranks which kinase phosphorylates your site",
+      "summary": [
+        "Google DeepMind released **AlphaFold Kinome** on 10 December. It is built on AlphaFold 3 and models the kinase together with the full-length target protein. For a given serine or threonine site, it ranks every candidate kinase from most to least likely, with two confidence scores: one for each kinase and site pair, and a site trust tier from Very low to Very high.",
+        "More than 150 million predictions for human, mouse, fruit fly, worm, budding yeast and fission yeast are now in the AlphaFold Database, built with [EMBL-EBI](https://www.embl.org/news/science-technology/alphafold-database-to-integrate-kinase-data/). They are free for academic, non-commercial use under CC BY-NC. On DeepMind's tests the true kinase typically sat in the top 12 of 372 human candidates, against the top 33 for wet-lab peptide screens. In fission yeast, which the model never saw in training, switching off the predicted kinase Ark1 removed phosphate tags from newly predicted targets within minutes. The paper is a bioRxiv preprint."
+      ],
+      "take": [
+        "EMBL-EBI says more than 95% of observed serine and threonine phosphosites have no known upstream kinase. If a phosphoproteomics run handed you a list of sites with no kinase attached, open each protein's AlphaFold Database entry and check the Annotations tab before you plan a knockdown or an inhibitor panel.",
+        "Read it as a shortlist, not an answer. A top-12 rank still leaves a dozen kinases to rule out, so start with sites in the High and Very high tiers. Tyrosine kinases are not covered yet."
+      ],
+      "source_name": "Google DeepMind",
+      "source_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/"
+    },
+    {
+      "tag": "AI tools",
+      "title": "CellGemma: an open model that predicts how a cell responds to a drug or CRISPR edit",
+      "summary": [
+        "Google DeepMind released **CellGemma** on 1 December. It is an open model under Apache 2.0, built on Gemma 4, and small enough to run on a single workstation GPU. You give it a cell's baseline expression, from a cell line, an immune cell or a patient tumour, plus an intervention, and it predicts how that cell's gene expression will change. It covers small-molecule drugs, cytokines, CRISPR perturbations and treatments from patient tumour data, and it was trained on more than 564 million cell states. The weights are on [Hugging Face](https://huggingface.co/google/cellgemma-e4b).",
+        "DeepMind reports that it captures nearly 50% more true biological signal than a simple statistical average, and that it was the only model in their study to beat that average on all 32 benchmark tests. In a lab proof of concept, drugs it ranked raised the antigen GPNMB on thyroid cancer cell lines that had little or none, and GPNMB CAR T cells then killed the pretreated cells."
+      ],
+      "take": [
+        "From my cancer biology years, the real bottleneck was never ideas. It was deciding which 20 of 200 compounds to put on the plate. A model that ranks candidates using your own cell line's baseline expression is useful for exactly that.",
+        "Look at the bar it is measured against, though: beating a statistical average. That tells you how hard this problem still is. Use it to rank, then run the dose-response. Nothing it predicts replaces the plate."
+      ],
+      "source_name": "Google DeepMind",
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/"
+    },
+    {
+      "tag": "Molecular biology",
+      "title": "An open codon model raised reporter expression up to 4x without changing the protein",
+      "summary": [
+        "NVIDIA released **CodonFM-5B** and **CodonFM-5B-CDWT** on 2 December. They are two 5-billion-parameter open RNA models that read a coding sequence one codon at a time, so they can tell synonymous codons apart where protein models cannot. They score synonymous variants and score candidate sequences for codon optimisation, aimed at higher protein expression.",
+        "In tests with Arc Institute and Ansa Bio in human A549 cells, sequences designed with the model gave nearly 4 times wild-type expression for GFP and 2 times for luciferase. Code is on GitHub, and checkpoints are on Hugging Face and NVIDIA NGC."
+      ],
+      "take": [
+        "Most of us codon-optimise with a vendor's web tool that matches host codon usage, and then hope. This model looks at the sequence context around each codon, which is a real step beyond usage tables. NVIDIA itself notes two limits: the mRNA design benchmarks are modest in size, and the model's likelihood score is a preference, not direct evidence.",
+        "If expression is your bottleneck, order the model's design next to your usual optimised version and test both in the same transfection. It costs one extra gene synthesis, and you learn whether it works for your protein. You need a GPU and some Python, or a collaborator who has both."
+      ],
+      "source_name": "NVIDIA Technical Blog",
+      "source_url": "https://developer.nvidia.com/blog/boost-protein-expression-and-predict-variant-effects-with-codonfm-5b/"
+    },
+    {
+      "tag": "Funding and careers",
+      "title": "US labs: federal funding holds to 19 March, but late NIH payments are now common",
+      "summary": [
+        "On 11 December the Senate passed a stopgap funding bill 82 to 14, and it was signed before that night's deadline. The federal government, including NIH, is funded through 19 March, and there was no shutdown ([AHA News](https://www.aha.org/news/headline/2026-12-14-senate-passes-continuing-resolution-fund-government-through-march-19-avoiding-shutdown)).",
+        "A study in *JAMA Health Forum* this month measured how often NIH paid the yearly continuation of an existing grant more than 30 days late. Across 337,371 continuation segments, the late share rose from 4.9% in 2013 to 2024 to **18.7%** from January 2025 to June 2026. For grants whose public text contained words on a reported list of disfavoured terms, it was 34.1%. Even grants without those words were late 17.1% of the time. The authors report an association, and they set out the assumptions a causal reading would need."
+      ],
+      "take": [
+        "If your salary or reagent budget sits on an NIH grant whose next budget period starts in the coming weeks, ask your PI or grants office now whether the notice of award has arrived and what bridge funding exists. Roughly one continuation in six was late even with nothing flagged, so this is not only a problem for certain topics.",
+        "Practical steps: place large reagent and animal orders early in the budget period rather than at the end, and if you are a student or postdoc, keep your own fellowship options in view instead of relying on one grant."
+      ],
+      "image": "/assets/img/lab-news/2026-12-17-nih-continuation-delays.webp",
+      "image_alt": "Bar chart: share of NIH grant continuations paid more than 30 days late. Grants without flagged words rose from 4.8% (2013 to 2024) to 17.1% (January 2025 to June 2026). Grants with flagged words rose from 6.2% to 34.1%.",
+      "image_caption": "Data from Kiang and Tsai, JAMA Health Forum, December 2026. Chart by Lab News.",
+      "source_name": "JAMA Health Forum (via PubMed Central)",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13863029/"
+    }
+  ],
+  "bench_tip": {
+    "title": "Read the water on the bottle before you weigh",
+    "body": [
+      "Same compound, different molecular weight. Calcium chloride is sold anhydrous (110.98 g/mol) and as the dihydrate, CaCl₂·2H₂O (147.01 g/mol). For 100 mL of 1 M you need **11.10 g** of the anhydrous salt but **14.70 g** of the dihydrate.",
+      "Weigh 11.10 g of the dihydrate by mistake and your \"1 M\" stock is really about 0.75 M, a quarter short. Every buffer you make from it carries the same error, and nothing on the bench will warn you.",
+      "The fix takes ten seconds: copy the formula weight from the label of the bottle in your hand, not from the protocol or a website. Watch the same trap with MgCl₂·6H₂O, CuSO₄·5H₂O and sodium phosphate, which comes in four hydration states."
+    ],
+    "image": "/assets/img/lab-news/2026-12-17-benchmate-cacl2-dihydrate.webp",
+    "image_alt": "BenchMate Molarity to Mass calculator with molecular weight 147.01 g/mol, volume 100 mL and concentration 1 M, giving a mass of 14.7 g.",
+    "image_caption": "BenchMate with the dihydrate's weight: 14.7 g for 100 mL of 1 M.",
+    "tool_name": "Work out your mass in BenchMate",
+    "tool_url": "https://benchmate.nexagenlabs.com/molarity"
+  },
+  "closing": [
+    "That is the first issue. If something went wrong at your bench this week, a calculation, a protocol step, a reagent that behaved oddly, reply and tell me. The best tips come from real mistakes, mine included.",
+    "The next issue lands on Monday."
+  ]
+}
