@@ -46,7 +46,7 @@ ARROW = icon("arrow")
 
 LOGO = '<img class="brand-mark" src="/assets/img/logo-mark-96.webp" alt="" width="34" height="34">'
 KIT = "/assets/kit/nexagenlabs-bench-starter-kit.pdf"
-NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/lab-news/", "Lab News"), ("/games/", "Lab Games"), ("/certification", "Free Certification"), ("/about", "About")]
+NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/lab-news/", "News"), ("/games/", "Games"), ("/certification", "Certification"), ("/about", "About")]
 
 def book_by(slug):
     return next(b for b in BOOKS if b["slug"] == slug)
