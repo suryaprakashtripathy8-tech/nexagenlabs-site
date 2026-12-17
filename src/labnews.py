@@ -321,7 +321,7 @@ def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id):
         body, crumbs = issue_body(i, prev, nxt, crumbs_html, form_id)
         page(url_of(i), f'{plain(i["title"])} | {NAME} #{num(i["issue"])}', i["description"], body,
              schema=ld(ORG, PERSON, issue_ld(i, U), crumbs_ld(crumbs)) + rss, og_type="article",
-             og_image=((i.get("hero") or {}).get("image") or None), active=SECTION, priority="0.7",
+             og_image=(lambda h: (h if h.startswith("http") else U + h) if h else None)((i.get("hero") or {}).get("image")), active=SECTION, priority="0.7",
              noindex=bool(i.get("draft")), lastmod=i.get("updated") or i["date"])
         write(url_of(i) + "email.html", email_html(i, U))
         print(f'  Lab News {"draft    " if i.get("draft") else "published"} {url_of(i)}')
