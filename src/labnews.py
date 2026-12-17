@@ -16,7 +16,8 @@ Rules (from the Lab News spec):
 
 Issue fields: issue, slug, date (YYYY-MM-DD), draft, title, description, highlights[],
 editor_note[], news[] (tag, title, summary, take, source_name, source_url, image...),
-bench_tip (title, body[], tool_name, tool_url), closing[].
+bench_tip (title, body[], tool_name, tool_url), closing[],
+email_subject and email_preview (optional; used for the Kit broadcast and the email's hidden preview text).
 Text fields accept **bold**, *italic* and [link text](https://...).
 """
 import html, json, os, re
@@ -263,7 +264,7 @@ def email_html(i, U):
 <tr><td style="padding:22px 0;border-top:1px solid {c["line"]}">
 <p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">{num(n)} · {e(s.get("tag") or "Update")}</p>
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(s["title"])}</h2>
-{IMG(s.get("image"), s.get("image_alt"))}{P(s.get("summary"))}
+{P(s.get("summary"))}
 {f'<div style="border-left:3px solid {c["blue"]};padding:4px 0 4px 14px;margin:0 0 12px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:{c["blue"]}">Why it matters at the bench</p>{P(s["take"])}</div>' if s.get("take") else ""}
 <p style="margin:0;font-size:14px;color:{c["muted"]}">Source: <a href="{e(s["source_url"])}" style="color:{c["accent"]}">{e(s.get("source_name") or host(s["source_url"]))}</a></p>
 </td></tr>''' for n, s in enumerate(i["news"], 1))
@@ -275,9 +276,11 @@ def email_html(i, U):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><link rel="canonical" href="{web}"><title>{e(plain(i["title"]))}</title></head>
 <body style="margin:0;background:{c["bg"]};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{e(i.get("email_preview") or i["description"])}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{c["bg"]}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;padding:32px">
 <tr><td>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:{c["ink"]}">Hi, Suryaprakash here. This is this week's Lab News, which you signed up for on nexagenlabs.com. Hit reply any time: I read every reply.</p>
 <p style="margin:0 0 8px;font-size:13px;color:{c["muted"]}">{NAME} · Issue {num(i["issue"])} · {fmt_date(i["date"])}</p>
 <h1 style="margin:0 0 14px;font-family:{serif};font-weight:600;font-size:28px;line-height:1.2;color:{c["ink"]}">{inline(i["title"])}</h1>
 {IMG((i.get("hero") or {}).get("image"), (i.get("hero") or {}).get("image_alt"))}{P(i.get("editor_note"))}
@@ -287,10 +290,11 @@ def email_html(i, U):
 <tr><td style="padding:22px;background:#eef8f6;border:1px solid #cfe9e4;border-radius:10px">
 <p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">Bench tip of the week</p>
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(t["title"])}</h2>
-{P(t.get("body"))}{IMG(t.get("image"), t.get("image_alt"))}{btn}
+{P(t.get("body"))}{btn}
 </td></tr>
 <tr><td style="padding-top:22px">{P(i.get("closing"))}<p style="margin:0;font-family:{serif};font-style:italic;font-size:18px;color:{c["ink"]}">Suryaprakash</p>
-<p style="margin:18px 0 0;font-size:13px;color:{c["muted"]}">Suryaprakash Tripathy, {e(AUTHOR_ROLE)}. <a href="{U}{SECTION}" style="color:{c["muted"]}">All issues</a></p></td></tr>
+<p style="margin:18px 0 0;font-size:13px;color:{c["muted"]}">Suryaprakash Tripathy, {e(AUTHOR_ROLE)}. <a href="{U}{SECTION}" style="color:{c["muted"]}">All issues</a></p>
+<p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:{c["muted"]}">Want Lab News in your main inbox? Add biotech.suryaprakash@gmail.com to your contacts. In Gmail, if it landed in Promotions, drag it to Primary and click Yes when asked.</p></td></tr>
 </table></td></tr></table></body></html>
 '''
 
