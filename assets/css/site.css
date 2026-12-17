@@ -61,7 +61,7 @@ p{margin:0 0 1em}
 /* ---------- Header ---------- */
 .site-header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:18px;height:66px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--head);font-weight:600;font-size:1.06rem;letter-spacing:-.01em}
+.brand{display:flex;flex:none;align-items:center;gap:10px;color:var(--head);font-weight:600;font-size:1.06rem;letter-spacing:-.01em}
 .brand:hover{text-decoration:none}
 .brand b{font-weight:600;color:var(--accent)}
 .brand-mark{width:34px;height:34px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px var(--line-2)}
