@@ -331,6 +331,18 @@ def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id):
          body, schema=ld(ORG, PERSON, archive_ld(published, U), crumbs_ld(crumbs)) + rss, active=SECTION, priority="0.8",
          lastmod=published[0]["date"] if published else None)
     write(SECTION + "feed.xml", feed_xml(published, U))
+    welcome_body = f'''<section class="page-hero ln-hero"><div class="wrap ln-col">{crumbs_html([("Home", "/"), (NAME, SECTION), ("Confirm", SECTION + "welcome/")])}
+<span class="kicker">One more step</span>
+<h1>Check your inbox to confirm</h1>
+<p class="lead">I have just sent you an email with the subject <strong>One click to confirm your Lab News subscription</strong>. Click the button in it, and Lab News will reach you every Monday.</p>
+</div></section>
+<div class="wrap ln-col"><div class="ln-card">
+<h3>Not there in two minutes?</h3>
+<p>Look in Spam or Promotions, and move the email to your inbox so the next issues land there too. If it is still missing, the address may have had a typo: <a href="{SECTION}#subscribe">sign up again</a>.</p>
+</div>
+<p class="ln-all">While you wait: <a href="{url_of(published[0]) if published else SECTION}">read the latest issue</a>.</p></div>'''
+    page(SECTION + "welcome/", f"Confirm your subscription | {NAME}", "Check your inbox to confirm your Lab News subscription.",
+         welcome_body, active=SECTION, noindex=True)
     if not form_id or form_id == KIT_PLACEHOLDER:
         print("  note: Lab News sign-ups go to Netlify Forms until SITE['kit_form_id'] is set in src/data.py")
     return published

@@ -11,7 +11,7 @@ SITE = {
     "location": "Nabarangpur, Odisha, India",
     # Lab News sign-up form on Kit (kit.com): Grow > Landing pages & forms > your form > Embed > HTML.
     # Paste the number from the form's action URL (app.kit.com/forms/<number>/subscriptions) here.
-    "kit_form_id": "KIT_FORM_ID",
+    "kit_form_id": "10345905",
 }
 
 BM = "https://benchmate.nexagenlabs.com"
