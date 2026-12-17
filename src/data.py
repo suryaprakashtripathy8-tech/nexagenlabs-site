@@ -9,6 +9,9 @@ SITE = {
     "ga_id": "G-LBG6BT3K02",  # set to G-XXXXXXX once GA4 property exists
     "gsc_verification": "",  # Google Search Console HTML-tag token (optional if verified by DNS)
     "location": "Nabarangpur, Odisha, India",
+    # Lab News sign-up form on Kit (kit.com): Grow > Landing pages & forms > your form > Embed > HTML.
+    # Paste the number from the form's action URL (app.kit.com/forms/<number>/subscriptions) here.
+    "kit_form_id": "KIT_FORM_ID",
 }
 
 BM = "https://benchmate.nexagenlabs.com"
