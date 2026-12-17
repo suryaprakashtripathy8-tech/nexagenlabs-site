@@ -46,7 +46,7 @@ ARROW = icon("arrow")
 
 LOGO = '<img class="brand-mark" src="/assets/img/logo-mark-96.webp" alt="" width="34" height="34">'
 KIT = "/assets/kit/nexagenlabs-bench-starter-kit.pdf"
-NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/lab-news/", "Lab News"), ("/certification", "Free Certification"), ("/about", "About")]
+NAV = [("/tools", "Tools"), ("/benchmate", "BenchMate"), ("/verihelix", "VeriHelix"), ("/books/", "Books"), ("/courses/", "Courses"), ("/guides/", "Guides"), ("/lab-news/", "Lab News"), ("/games/", "Lab Games"), ("/certification", "Free Certification"), ("/about", "About")]
 
 def book_by(slug):
     return next(b for b in BOOKS if b["slug"] == slug)
@@ -172,7 +172,7 @@ def footer():
 <p class="fine">Six printable cheat sheets, plus one bench tip a month.</p></div>
 <div><h4>Tools</h4><ul>{tools}<li><a href="/tools">All tools</a></li></ul></div>
 <div><h4>Guides</h4><ul>{guides}<li><a href="/guides/">All guides</a></li></ul></div>
-<div><h4>NexagenLabs</h4><ul><li><a href="/books/">Books and free guides</a></li><li><a href="/courses/">Courses</a></li><li><a href="/starter-kit">Bench Starter Kit</a></li><li><a href="/certification">Free certificates</a></li><li><a href="/about">About the founder</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#" id="cookie-settings">Cookie settings</a></li></ul></div>
+<div><h4>NexagenLabs</h4><ul><li><a href="/books/">Books and free guides</a></li><li><a href="/courses/">Courses</a></li><li><a href="/starter-kit">Bench Starter Kit</a></li><li><a href="/certification">Free certificates</a></li><li><a href="/games/">Lab Games</a></li><li><a href="/about">About the founder</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#" id="cookie-settings">Cookie settings</a></li></ul></div>
 </div>
 <div class="foot-base"><span>© <span id="year">{date.today().year}</span> NexagenLabs, {e(SITE["location"])}</span><span>Free tools. No login. No ads.</span></div>
 </div></footer>'''
@@ -655,6 +655,107 @@ def certification():
     page("/certification", "Free Biotech & Lab Skills Certificates: Bench and AI-for-Biotech Quizzes | NexagenLabs",
          "Earn free certificates in bench skills and AI for biotech: three BenchMate Technique Quiz certificates (Bench Fundamentals, Buffer Preparation, Dilution Mastery) and four verifiable VeriHelix tracks. No login.",
          body, schema=ld(ORG, items, crumbs_ld([("Home","/"),("Free Certification","/certification")]), faq_ld(faq)), active="/certification", priority="0.85")
+
+# ------------------------------------------------------------------ lab games
+GAME_LIST = [
+    {"slug": "centrifuge-balance", "name": "Centrifuge Balance", "tag": "Load the rotor so it spins true.",
+     "desc": "Tap tubes into the rotor, then spin. Odd numbers of tubes are where it gets interesting, and some counts can never balance without a blank.",
+     "meta": "Safe rotor loading", "rounds": "3 rotors a level",
+     "learn": ["Why tubes must be spaced evenly, not just paired opposite", "Balancing odd numbers of tubes with triangles and pentagons",
+               "Spotting when only a water blank will do", "Reading a wobble: which side of the rotor is heavy"],
+     "tool": (BM + "/timer", "BenchMate Bench Timer", "to time the spin itself")},
+    {"slug": "dilution-dash", "name": "Dilution Dash", "tag": "C1V1, without the panic.",
+     "desc": "How much stock, how much diluent, what the final concentration is, and where tube 5 of a serial dilution ends up. Unit traps included.",
+     "meta": "C1V1 and serial dilutions", "rounds": "5 rounds a level",
+     "learn": ["C₁V₁ = C₂V₂ in both directions", "Stock volume versus diluent volume", "Converting M, mM and µM before you divide",
+               "Serial dilution factors", "Working from 10X and 50X buffers"],
+     "tool": (BM + "/molarity", "BenchMate Molarity &amp; Dilution", "to check a real dilution before you pipette")},
+    {"slug": "weigh-it-right", "name": "Weigh It Right", "tag": "Grams on the balance, right first time.",
+     "desc": "Mass from molarity, % w/v, molarity from what you weighed, and the hydrate trap that quietly weakens your stocks.",
+     "meta": "Molarity, % w/v, hydrates", "rounds": "5 rounds a level",
+     "learn": ["Mass = molarity × volume × MW", "Percent (w/v) solutions", "Working back to molarity from a weighed mass",
+               "Hydrates versus anhydrous salts, and swapping between them"],
+     "tool": (BM + "/mw-lookup", "BenchMate Molecular Weight Lookup", "to find the exact MW on your bottle")},
+    {"slug": "strand-sprint", "name": "Strand Sprint", "tag": "Read DNA in the right direction.",
+     "desc": "Partner strands, reverse complements for primers, mRNA from a template, GC content and a quick Tm. Sequences get longer as you level up.",
+     "meta": "Base pairing and primers", "rounds": "5 rounds a level",
+     "learn": ["Base pairing and antiparallel strands", "Reverse complements for reverse primers", "mRNA from a template strand",
+               "GC content", "Quick Tm estimates with the Wallace rule"],
+     "tool": (VH + "/tools/sequence-toolkit/", "VeriHelix Sequence Toolkit", "for real sequences of any length")},
+]
+GAME_ICONS = {
+    "centrifuge-balance": '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="currentColor"/>'
+        + "".join(f'<circle cx="{24 + 13 * __import__("math").cos(a):.1f}" cy="{24 + 13 * __import__("math").sin(a):.1f}" r="3.6" fill="{f}" stroke="currentColor" stroke-width="1.6"/>'
+                  for a, f in [(i * 0.785398 - 1.5708, "currentColor" if i in (0, 3, 5) else "none") for i in range(8)]) + "</svg>",
+    "dilution-dash": '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 10h8v26a4 4 0 0 1-8 0zM20 10h8v26a4 4 0 0 1-8 0zM32 10h8v26a4 4 0 0 1-8 0z"/><path d="M8 22h8v14a4 4 0 0 1-8 0zM20 28h8v8a4 4 0 0 1-8 0zM32 33h8v3a4 4 0 0 1-8 0z" fill="currentColor" stroke="none" opacity=".75"/></svg>',
+    "weigh-it-right": '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="32" width="36" height="9" rx="2"/><path d="M14 32v-4h20v4M24 28V12"/><path d="M15 12h18l-3 6H18z" fill="currentColor" opacity=".75"/><circle cx="35" cy="36.5" r="1.6" fill="currentColor"/></svg>',
+    "strand-sprint": '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4c0 10 20 10 20 20S14 34 14 44M34 4c0 10-20 10-20 20s20 10 20 20"/><path d="M17 9h14M24 14.5h-0M17 19h14M17 29h14M17 39h14" stroke-width="1.6"/></svg>',
+}
+
+def games():
+    js = f'<script src="/assets/js/games.js?v={_h("assets/js/games.js")}" defer></script>'
+    def card(g):
+        return f'''<a class="game-card" href="/games/{g["slug"]}" data-ev="game_card" data-label="{g["slug"]}">
+<span class="game-ico">{GAME_ICONS[g["slug"]]}</span>
+<h2>{e(g["name"])}</h2><p class="game-tag">{e(g["tag"])}</p><p class="game-desc">{e(g["desc"])}</p>
+<ul class="game-meta"><li>{e(g["meta"])}</li><li>{e(g["rounds"])}</li><li>Level 1 to ∞</li></ul>
+<span class="game-foot"><span class="game-best" data-best="{g["slug"]}">Start at level 1</span><span class="game-play">Play</span></span></a>'''
+    faq = [
+        ("Are the games free?", "Yes. All four games are free, with no account, no login and no ads."),
+        ("Where is my progress saved?", "In your own browser, on the device you play on. Nothing is sent to a server. Clearing your browser's site data resets your levels."),
+        ("Why do the levels never run out?", "Every question is generated fresh from the same rules a bench scientist uses, so no two rounds are the same. Levels 1 to 8 add new kinds of question; from level 9 on, the numbers, rotors and sequences keep getting harder."),
+        ("How do I unlock the next level?", "Get 4 of the 5 questions right in a level (2 of 3 rotors in Centrifuge Balance). Miss it and you can try again straight away with new questions."),
+        ("Are the answers reliable?", "Each answer is calculated by the game from standard formulas and published molecular weights, and every round shows the working, so you can check it yourself. For real experiments, use BenchMate or VeriHelix."),
+        ("Is the centrifuge rule real?", "Yes. A set of tubes balances a rotor when they can be grouped into evenly spaced sets, and some counts can never balance on a given rotor (for example, an odd number of tubes in an 8-place rotor). A result proved by the mathematician Gary Sivek in 2010 says exactly which counts work. At the bench, a water blank of the same mass fixes the rest."),
+        ("Can I suggest a game?", "Please do. Send the idea through the contact page; good suggestions become the next game."),
+    ]
+    items = [{"@type": ["Game", "LearningResource"], "name": g["name"], "url": f'{U}/games/{g["slug"]}', "description": g["desc"],
+              "isAccessibleForFree": True, "learningResourceType": "game", "teaches": ", ".join(g["learn"]), "inLanguage": "en"} for g in GAME_LIST]
+    il = {"@type": "ItemList", "name": "NexagenLabs Lab Games", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(items)]}
+    body = f'''<section class="hero games-hero"><div class="wrap">
+{crumbs_html([("Home","/"),("Lab Games","/games/")])}
+<h1 class="rise" style="max-width:17ch">Lab games for the gaps between experiments.</h1>
+<p class="lead rise">Waiting on a spin, a gel or an incubation? Play a two-minute round. Each game drills a skill you use at the bench, explains every answer, and makes new questions every time, so the levels never run out.</p>
+<div class="actions rise"><a class="btn btn-primary" href="/games/centrifuge-balance" data-ev="game_card" data-label="hero">Play Centrifuge Balance</a><a class="btn btn-ghost" href="#games">See all four games</a></div>
+<ul class="facts rise"><li><b>4</b>games</li><li><b>∞</b>levels</li><li><b>2</b>minutes a round</li><li><b>0</b>logins</li></ul>
+<p class="g-total" hidden>Your points so far: <b data-total-xp></b></p>
+</div></section>
+
+<section class="sec-tight" id="games"><div class="wrap"><div class="game-grid">{"".join(card(g) for g in GAME_LIST)}</div></div></section>
+
+<section class="sec-tight sec-alt"><div class="wrap">
+<div class="sec-head"><h2>How the levels work</h2></div>
+<ol class="cert-steps">
+<li><b>Play a level</b><span>5 quick rounds (3 rotors in Centrifuge Balance). Answer by tapping, or press 1 to 4 on a keyboard.</span></li>
+<li><b>Read the working</b><span>Every answer shows how to work it out, and a wrong choice tells you which mistake it was.</span></li>
+<li><b>Unlock the next level</b><span>Get 4 of 5 right to move up. Levels 1 to 8 add new question types; after that it is unlimited.</span></li>
+<li><b>Pick up where you left off</b><span>Your level and points stay saved in this browser, so the next gap between experiments starts right where you stopped.</span></li>
+</ol></div></section>
+
+{rail("Lab Games questions", "", faq_html(faq))}
+{js}'''
+    page("/games/", "Lab Games: Free Two-Minute Lab Skills Games | NexagenLabs",
+         "Free two-minute games for lab people: balance a centrifuge, master C1V1 dilutions, weigh reagents right and read DNA strands. Unlimited levels, no login.",
+         body, schema=ld(ORG, il, crumbs_ld([("Home","/"),("Lab Games","/games/")]), faq_ld(faq)), active="/games/", priority="0.8")
+    for g in GAME_LIST:
+        others = "".join(f'<a class="game-mini" href="/games/{o["slug"]}"><span class="game-ico">{GAME_ICONS[o["slug"]]}</span><span><b>{e(o["name"])}</b><small>{e(o["tag"])}</small></span></a>' for o in GAME_LIST if o is not g)
+        url, tname, why = g["tool"]
+        ext = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+        gl = dict(items[GAME_LIST.index(g)]); gl["@context"] = "https://schema.org"
+        body = f'''<section class="g-hero"><div class="wrap">
+{crumbs_html([("Home","/"),("Lab Games","/games/"),(g["name"], "/games/" + g["slug"])])}
+<div class="g-hero-row"><span class="game-ico">{GAME_ICONS[g["slug"]]}</span><div><h1>{e(g["name"])}</h1><p class="lead">{e(g["desc"])}</p></div></div>
+</div></section>
+<section class="g-stage"><div class="wrap"><div id="game" class="g-app" data-game="{g["slug"]}"><noscript><p>This game needs JavaScript.</p></noscript></div></div></section>
+<section class="sec-tight"><div class="wrap g-after">
+<div><h2>What you practise</h2><ul class="g-learn">{"".join(f"<li>{e(x)}</li>" for x in g["learn"])}</ul></div>
+<div><h2>Doing it for real?</h2><p>Games are for practice. When the numbers matter, use <a href="{url}"{ext}>{tname}</a> {why}.</p>
+<h2 class="g-more-h">More lab games</h2><div class="game-minis">{others}</div></div>
+</div></section>
+{js}'''
+        page(f'/games/{g["slug"]}', f'{g["name"]}: Free Lab Skills Game | NexagenLabs Lab Games',
+             f'{g["desc"]} Free, unlimited levels, no login.', body,
+             schema=ld(ORG, gl, crumbs_ld([("Home","/"),("Lab Games","/games/"),(g["name"], "/games/" + g["slug"])])), active="/games/", priority="0.7")
 
 # ------------------------------------------------------------------ coupons
 from datetime import datetime, timezone
@@ -1145,6 +1246,7 @@ def search_items():
                               ("/certification", "Free Certification", "Free certificates from BenchMate and VeriHelix", 1),
                               ("/courses/", "Courses", "Video courses on AI for biology and biotech", 1),
                               ("/lab-news/", "Lab News", "Weekly digest: lab science, AI tools and a bench tip", 1),
+                              ("/games/", "Lab Games", "Two-minute lab skills games with unlimited levels", 1),
                               ("/", "Home", "NexagenLabs research tools hub", 0), ("/about", "About Suryaprakash Tripathy", "Founder, credentials, research", 0),
                               ("/contact", "Contact", "Questions, bugs, collaboration", 0), ("/privacy", "Privacy", "How data is handled", 0)]:
         add(t=title, u=path, d=d, k="Page", f=f, w=1)
@@ -1162,6 +1264,8 @@ def search_items():
         add(t=c["title"], u="/courses/", d=c["headline"], k="Course", x="course udemy video lessons ai biotech alphafold crispr single-cell " + c["subtitle"], w=3, f=1)
         for i, wk in enumerate(c["weeks"], 1):
             add(t=f'Week {i}: {wk["title"]}', u=f"/courses/#week-{i}", d=wk["focus"], k="Course", x="course week " + " ".join(t for t, *_ in wk["lectures"]), w=0)
+    for g in GAME_LIST:
+        add(t=g["name"], u="/games/" + g["slug"], d=g["tag"] + " " + g["meta"], k="Lab Game", x="game play level fun practice " + " ".join(g["learn"]), w=2, f=1)
     for i in LAB_NEWS:
         add(t=labnews.plain(i["title"]), u=labnews.url_of(i), d=i["description"], k="Lab News", x="lab news weekly issue " + " ".join(n.get("tag", "") for n in i["news"]), w=1)
     for fb in FREE_BOOKS:
@@ -1194,6 +1298,7 @@ def seo_files():
         ["", "## Free guides"] + [f"- [{f['series']}: {f['title']}]({f['url']}): {f['desc']}" for f in FREE_BOOKS] + \
         ["", "## Courses"] + [f"- [{c['title']}: {c['subtitle']}]({U}/courses/): {c['headline']} {c['hours']:g} hours on Udemy." for c in COURSES] + \
         ["", "## Lab News", f"- [Lab News]({U}/lab-news/): {labnews.TAGLINE}"] + [f"- [{labnews.plain(i['title'])}]({U}{labnews.url_of(i)}): {i['description']}" for i in LAB_NEWS] + \
+        ["", "## Lab Games", f"- [Lab Games]({U}/games/): free two-minute lab skills games with unlimited levels"] + [f"- [{g['name']}]({U}/games/{g['slug']}): {g['desc']}" for g in GAME_LIST] + \
         ["", "## Books"] + [f"- [{b['title']}: {b['subtitle']}]({U}/books/{b['slug']})" for b in BOOKS] + \
         ["", "## About", f"- [{AUTHOR}]({U}/about): biotechnology researcher and author; founder of NexagenLabs."]
     write("/llms.txt", "\n".join(lines) + "\n")
@@ -1249,7 +1354,7 @@ if __name__ == "__main__":
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
-    home(); tools(); benchmate(); verihelix(); certification(); courses(); coupon_page(); books_index()
+    home(); tools(); benchmate(); verihelix(); certification(); games(); courses(); coupon_page(); books_index()
     for b in BOOKS: book_page(b)
     guides_index()
     for g in GUIDES: guide_page(g)
