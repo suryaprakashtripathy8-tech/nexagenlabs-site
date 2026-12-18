@@ -306,11 +306,14 @@
     if (Date.now() - (+store(SNOOZE) || 0) < 21 * 864e5) return;
     try { if (sessionStorage.getItem(SNOOZE)) return; } catch (e) {}
     var start = Date.now(), shown = false, timer;
-    function busy() { var c = $("#consent"), s = $("#search"); return (c && c.classList.contains("show")) || (s && !s.hidden) || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }
+    function cookieOpen() { var c = $("#consent"); return !!(c && c.classList.contains("show")); }
+    /* On wide screens the card goes bottom-left while the cookie banner (bottom-right) is open; on phones it waits. */
+    function busy() { var s = $("#search"); return (cookieOpen() && innerWidth < 900) || (s && !s.hidden) || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }
     function show() {
       if (shown || store(SUB) === "1") return;
       if (busy()) { timer = setTimeout(show, 4000); return; }
       shown = true; window.removeEventListener("scroll", onScroll); clearTimeout(timer);
+      pop.classList.toggle("ln-pop-left", cookieOpen());
       pop.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { pop.classList.add("in"); }); });
       try { sessionStorage.setItem(SNOOZE, "1"); } catch (e) {}
       track("lab_news_popup_view", { page: P });
