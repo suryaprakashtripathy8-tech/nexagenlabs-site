@@ -328,6 +328,8 @@ def email_html(i, U):
 </table></td></tr></table></body></html>
 '''
     # links written inside text (from inline()) get the brand colour too
+    # tag links back to the site so the site knows the reader already subscribes (hides the invitation card)
+    out = re.sub(r'href="(' + re.escape(U) + r'[^"#?]*)(#[^"]*)?"', lambda m: f'href="{m.group(1)}?ref=lab-news-email{m.group(2) or ""}"', out)
     return out.replace('target="_blank" rel="noopener">', f'target="_blank" rel="noopener" style="color:{c["accent"]}">')
 
 
