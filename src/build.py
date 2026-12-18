@@ -95,7 +95,31 @@ def chrome_html():
 <div class="consent" id="consent" role="dialog" aria-label="Cookie preferences">
 <p>We use Google Analytics cookies, only if you agree, to see which tools and guides help people most. No ads, no selling data. <a href="/privacy">Privacy</a></p>
 <div class="actions"><button class="btn btn-primary btn-sm" data-consent="yes">Accept analytics</button><button class="btn btn-ghost btn-sm" data-consent="no">Decline</button></div>
-</div>'''
+</div>
+{lab_news_invite()}'''
+
+_LATEST = []
+def lab_news_invite():
+    """Gentle corner invitation to Lab News. site.js decides whether and when to show it."""
+    form_id = SITE.get("kit_form_id")
+    if not form_id:
+        return ""
+    if not _LATEST:
+        _LATEST.append((labnews.load()[1] or [None])[0])
+    i = _LATEST[0]
+    latest = (f'<p class="ln-pop-latest"><span>This week:</span> <a href="{labnews.url_of(i)}" data-pop-read>{e(labnews.plain(i["title"]))}</a></p>') if i else ""
+    return f'''<aside class="ln-pop" id="ln-pop" hidden aria-labelledby="ln-pop-h">
+<button class="ln-pop-x" type="button" data-pop-close aria-label="Close">{icon("x") if "x" in ICONS else "×"}</button>
+<p class="ln-pop-kicker">Lab News · free, every Monday</p>
+<h2 id="ln-pop-h">Five minutes on Monday that keep you current at the bench</h2>
+<p class="ln-pop-sub">For researchers and students who want to stay sharp for lab meetings, interviews and their next project.</p>
+<ul class="ln-pop-list"><li>What changed in AI tools and lab science, in plain words</li><li>Why it matters for your experiments, and one thing to try</li><li>A bench tip and the week's key terms, explained</li></ul>
+{latest}
+<form class="ln-pop-form" action="https://app.kit.com/forms/{e(form_id)}/subscriptions" method="post" data-pop-form>
+<label class="ln-sr" for="ln-pop-email">Email address</label><input id="ln-pop-email" type="email" name="email_address" placeholder="you@university.edu" required autocomplete="email">
+<button class="btn btn-primary" type="submit">Send me Monday's issue</button></form>
+<p class="ln-pop-fine">Free. Unsubscribe with one click. <button type="button" class="ln-pop-link" data-pop-close data-pop-already>I'm already subscribed</button></p>
+</aside>'''
 
 def page(path, title, desc, body, *, schema="", og_type="website", og_image=None, active=None, priority="0.7", noindex=False, lastmod=None):
     RENDERED.append((path, title, body, active))
@@ -165,11 +189,7 @@ def footer():
 <div class="foot-grid">
 <div><a class="brand" href="/">{LOGO}<span>Nexagen<b>Labs</b></span></a>
 <p class="foot-about">{e(SITE["tagline"])} Built and maintained by {e(AUTHOR)}.</p>
-<form class="signup" name="bench-notes-footer" method="POST" data-netlify="true" netlify-honeypot="company" action="/kit-download" data-reveal="footer-kit" data-ok="You're on the list. Your kit is ready.">
-<input type="hidden" name="form-name" value="bench-notes-footer"><p class="hp"><label>Company <input name="company"></label></p>
-<input type="email" name="email" required placeholder="you@lab.edu" aria-label="Email for the Bench Starter Kit"><button class="btn btn-primary btn-sm" type="submit">Get the kit</button>
-<p class="fine form-status" role="status" style="width:100%"></p><a id="footer-kit" class="kit-link text-link" hidden href="{KIT}" download>Download the Bench Starter Kit (PDF)</a></form>
-<p class="fine">Six printable cheat sheets, plus one bench tip a month.</p></div>
+</div>
 <div><h4>Tools</h4><ul>{tools}<li><a href="/tools">All tools</a></li></ul></div>
 <div><h4>Guides</h4><ul>{guides}<li><a href="/guides/">All guides</a></li></ul></div>
 <div><h4>NexagenLabs</h4><ul><li><a href="/books/">Books and free guides</a></li><li><a href="/courses/">Courses</a></li><li><a href="/starter-kit">Bench Starter Kit</a></li><li><a href="/certification">Free certificates</a></li><li><a href="/games/">Lab Games</a></li><li><a href="/about">About the founder</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#" id="cookie-settings">Cookie settings</a></li></ul></div>
