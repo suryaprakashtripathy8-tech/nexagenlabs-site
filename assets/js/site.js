@@ -290,6 +290,43 @@
       if (!v) return; store("nx-consent", v); banner.classList.remove("show"); if (v === "yes") loadGA();
     });
   }
+  /* ---------------- Lab News invitation (gentle corner card) ----------------
+     Never for subscribers: we remember a subscriber when they submit any Lab News form, land on the
+     confirm page, or arrive from a Lab News email link (?ref=lab-news-email, or Kit's ck_subscriber_id). */
+  (function () {
+    var pop = $("#ln-pop"); if (!pop) return;
+    var P = location.pathname, SUB = "nx-ln-sub", SNOOZE = "nx-ln-pop";
+    if (/[?&](ck_subscriber_id=|ref=lab-news-email)/.test(location.search) || /^\/lab-news\/welcome\//.test(P)) store(SUB, "1");
+    document.addEventListener("submit", function (e) {
+      var f = e.target;
+      if (f && f.matches && f.matches(".ln-form, [data-pop-form]")) { store(SUB, "1"); track("lab_news_subscribe", { where: f.hasAttribute("data-pop-form") ? "popup" : "page" }); }
+    }, true);
+    if (store(SUB) === "1" || PREVIEW) return;
+    if (/^\/(lab-news\/|games\/.+|thanks|kit-download|coupon|404)/.test(P)) return;
+    if (Date.now() - (+store(SNOOZE) || 0) < 21 * 864e5) return;
+    try { if (sessionStorage.getItem(SNOOZE)) return; } catch (e) {}
+    var start = Date.now(), shown = false, timer;
+    function busy() { var c = $("#consent"), s = $("#search"); return (c && c.classList.contains("show")) || (s && !s.hidden) || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }
+    function show() {
+      if (shown || store(SUB) === "1") return;
+      if (busy()) { timer = setTimeout(show, 4000); return; }
+      shown = true; window.removeEventListener("scroll", onScroll); clearTimeout(timer);
+      pop.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { pop.classList.add("in"); }); });
+      try { sessionStorage.setItem(SNOOZE, "1"); } catch (e) {}
+      track("lab_news_popup_view", { page: P });
+    }
+    function onScroll() { var h = document.documentElement; if (Date.now() - start > 8000 && (h.scrollTop + innerHeight) / h.scrollHeight > 0.45) show(); }
+    timer = setTimeout(show, 25000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    function close(already) {
+      pop.classList.remove("in"); setTimeout(function () { pop.hidden = true; }, 260);
+      if (already) store(SUB, "1"); else store(SNOOZE, String(Date.now()));
+      track("lab_news_popup_close", { already: !!already });
+    }
+    pop.addEventListener("click", function (e) { var b = e.target.closest("[data-pop-close]"); if (b) close(b.hasAttribute("data-pop-already")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden && shown) close(false); });
+  })();
+
   var reopen = document.getElementById("cookie-settings");
   if (reopen && banner) reopen.addEventListener("click", function (e) { e.preventDefault(); banner.classList.add("show"); });
   var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
