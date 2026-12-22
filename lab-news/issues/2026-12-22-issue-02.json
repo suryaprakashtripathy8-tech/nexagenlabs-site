@@ -1,0 +1,137 @@
+{
+  "issue": 2,
+  "slug": "issue-02-multi-cancer-blood-test",
+  "date": "2026-12-22",
+  "draft": false,
+  "title": "The FDA approves the first blood test that screens for many cancers",
+  "description": "FDA approves the first multi-cancer blood test, an AI map of the mouse brain, a free check for AlphaFold models, and NIH's coming preprint rule.",
+  "email_subject": "FDA approves the first multi-cancer blood test",
+  "email_preview": "Plus a free AI map of the mouse brain, a no-code check for AlphaFold models and NIH's preprint plan.",
+  "hero": {
+    "image": "/assets/img/lab-news/2026-12-22-galleri-in-numbers.webp",
+    "image_alt": "Bar chart of four Galleri figures: about 50% of stage I and about 80% of stage II cancers detected among 12 pre-specified cancers, 77% positive predictive value, and 94.3% accuracy in naming the tissue of origin.",
+    "image_caption": "Figures from [GRAIL's news release](https://www.sec.gov/Archives/edgar/data/0001699031/000162828026079335/ex991december152026pressre.htm), 15 December 2026. Chart by Lab News."
+  },
+  "highlights": [
+    {
+      "value": "0.15%",
+      "label": "false-positive rate for the Galleri blood test in its main US study"
+    },
+    {
+      "value": "18.6M",
+      "label": "cells and spots behind FuseMap's AI map of the mouse brain"
+    },
+    {
+      "value": "30",
+      "label": "subunits in a spore ring that coevolution got right where AlphaFold 3's confidence pointed elsewhere"
+    }
+  ],
+  "editor_note": [
+    "Welcome to the second Lab News. This week's lead is a clinical one: the first blood test that screens for many cancers at once has been approved in the US, and it rests on lab biology many of you already use.",
+    "There is also an AI map of the mouse brain you can browse for free, a no-code way to check whether an AlphaFold model deserves your trust, and a change coming for anyone paid from NIH money: preprints by default. Two of these date from early December but missed the first issue, and they are too useful to skip."
+  ],
+  "you_will_learn": [
+    "What the first FDA-approved multi-cancer blood test measures, and how to read its numbers",
+    "How to browse a free AI map of the mouse brain for the region you study",
+    "How to check an AlphaFold model against independent evidence, without code",
+    "What NIH's coming preprint rule means for your next paper",
+    "How much water to add to a dried primer, every time"
+  ],
+  "news": [
+    {
+      "tag": "Diagnostics",
+      "title": "The FDA approves the first blood test that screens for many cancers at once",
+      "summary": [
+        "On 15 December the FDA approved GRAIL's Galleri, the first multi-cancer detection test approved in the US. It reads cancer-specific DNA methylation patterns in cell-free DNA from a single blood draw, and screens adults aged 50 and over for a signal from about 100 cancer types and subtypes.",
+        "In GRAIL's figures, the false-positive rate was 0.15% in the PATHFINDER 2 study and 77% of positive results were cancer. When it finds a signal, it names the likely tissue of origin correctly 94.3% of the time. Across 12 pre-specified cancers it picked up about half of stage I and 80% of stage II cases. It needs a prescription, costs $799 self-pay, and a negative result does not rule cancer out."
+      ],
+      "take": [
+        "This is methylation biology, the kind many labs run with bisulfite kits, turned into a regulated screening test. If you work in cancer biology or diagnostics, cfDNA methylation and the statistics of screening (sensitivity, predictive value, false positives) are now core skills, not niche ones.",
+        "Read the stage numbers carefully: about half of stage I cancers in the pre-specified group were caught. That is why the label says it adds to standard screening rather than replacing it."
+      ],
+      "try": "Use Galleri's 0.15% false-positive rate to work out how many false alarms 10,000 healthy people would get. Doing this once makes every screening paper easier to read.",
+      "source_name": "GRAIL news release, 15 Dec 2026 (SEC filing)",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/0001699031/000162828026079335/ex991december152026pressre.htm"
+    },
+    {
+      "tag": "AI tools",
+      "title": "FuseMap turns seven mouse brain atlases into one map you can search",
+      "summary": [
+        "A Nature Methods paper published on 21 December describes FuseMap, a self-supervised model trained on seven spatial transcriptomics atlases of the mouse brain: 18.6 million cells and spots, 26,665 genes and 434 tissue sections, made with different technologies.",
+        "It builds a shared reference, the molCCF, that harmonises cell-type and brain-region labels, fills in genes a given method did not measure, and helps choose genes for a targeted panel. An AI agent sits on top to help explore and annotate the atlas. The code is on GitHub (pip install fusemap) and there is a free online database."
+      ],
+      "take": [
+        "If you work with mouse brain tissue, spatial data no longer has to be annotated from scratch: a new section can be mapped onto a shared reference to borrow its region and cell-type labels.",
+        "Panel selection is the quiet win. Imaging methods measure a few hundred genes, so choosing them decides what you can see. A model trained across the whole transcriptome can suggest a panel for your question before you pay for probes."
+      ],
+      "try": "Open the free molCCF database at [fusemap.spatial-atlas.net](http://fusemap.spatial-atlas.net/), find a brain region you study, and note which cell types and marker genes it shows there.",
+      "source_name": "Nature Methods, 21 Dec 2026",
+      "source_url": "https://www.nature.com/articles/s41592-026-03322-4"
+    },
+    {
+      "tag": "AI tools",
+      "title": "A free browser tool to check whether an AlphaFold model is believable",
+      "summary": [
+        "Researchers at the University of Warwick have released CoEVFold, a set of free tools that run in a web browser and need no coding. It compares your protein across thousands of related species and shows which residues change together over evolution, as contact maps and 3D views you can set beside an AI-predicted structure.",
+        "In their example, a ring-shaped channel used in Bacillus subtilis spore formation was too large for the public AlphaFold 3 server to model in full, and its confidence score favoured a smaller assembly. Adding coevolution evidence pointed to a 30-unit ring, which matches the experimental structure. The authors are clear that coevolution is supporting evidence, not proof of contact."
+      ],
+      "take": [
+        "A high confidence score tells you the model is sure of itself, not that it is right, especially for complexes and rings. Coevolution comes from sequences alone, so when the two agree you can trust a predicted interface more before designing mutants or a pull-down around it.",
+        "It also helps students see why a structure looks the way it does, instead of treating the prediction as a black box."
+      ],
+      "try": "Take one protein from your project that has an AlphaFold model, run it through CoEVFold, and check whether the top coevolving residue pairs sit close together in the predicted structure.",
+      "source_name": "PLOS Computational Biology (University of Warwick)",
+      "source_url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1014968"
+    },
+    {
+      "tag": "Funding and careers",
+      "title": "NIH plans to require preprints from every lab it funds",
+      "summary": [
+        "On 3 December NIH Director Jay Bhattacharya said the agency will soon issue a draft policy requiring all NIH-supported researchers to share results through eligible preprint servers. The draft will go out for public comment. Existing rules stay: data management and sharing plans, and depositing accepted manuscripts in PubMed Central.",
+        "Nature, quoting an NIH official, reports that manuscripts would be posted by the time they are submitted to a journal, and that NIH hopes to release the draft by the end of 2026. No effective date has been set yet."
+      ],
+      "take": [
+        "For students and postdocs this mostly helps: work becomes public and citable months earlier, which counts for fellowships and job applications. It also means the preprint becomes the first version people judge, so figures, methods and data availability need to be clean at submission, not after review.",
+        "Labs that have never posted a preprint should agree a routine now, before a rule arrives with a deadline attached."
+      ],
+      "try": "Check whether your lab's last paper had a preprint. If not, open bioRxiv's submission page and list what you would need, so your next submission is ready to post on day one.",
+      "source_name": "NIH Director's statement, 3 Dec 2026",
+      "source_url": "https://www.nih.gov/about-nih/nih-director/statements/nih-directors-statement-nih-support-preprints"
+    }
+  ],
+  "terms": [
+    {
+      "term": "Cell-free DNA (cfDNA)",
+      "meaning": "short pieces of DNA released into the blood by dying cells, including tumour cells."
+    },
+    {
+      "term": "Positive predictive value",
+      "meaning": "of all the positive results a test gives, the share that are truly positive."
+    },
+    {
+      "term": "Coevolution",
+      "meaning": "two residues changing together across species, often because they touch in the folded protein."
+    },
+    {
+      "term": "Spatial transcriptomics",
+      "meaning": "measuring which genes are active in cells while keeping track of where each cell sits in the tissue."
+    }
+  ],
+  "bench_tip": {
+    "title": "Dissolving a dried primer: microlitres = nanomoles × 10",
+    "body": [
+      "Primers arrive as a dry pellet with the amount printed on the tube in nmol. To make a 100 µM stock, add TE or nuclease-free water in microlitres equal to ten times the nanomoles. A tube of 25.3 nmol gets **253 µL** and becomes 100 µM.",
+      "Why it works: 100 µM is 100 pmol per µL, and 25.3 nmol is 25,300 pmol, so 25,300 ÷ 100 = 253 µL. Spin the tube before opening, because the pellet is often on the lid, then vortex and let it sit for a few minutes.",
+      "For a 10 µM working stock, mix **10 µL** of the 100 µM stock with **90 µL** of water. Keep the concentrated stock frozen and use the working tube day to day, so freeze-thaw cycles and contamination hit the small tube, not the whole order."
+    ],
+    "image": "/assets/img/lab-news/2026-12-22-primer-resuspension.webp",
+    "image_alt": "Diagram: 25.3 nmol of dry primer plus 253 µL TE gives a 100 µM stock; 10 µL of that plus 90 µL water gives 10 µM.",
+    "image_caption": "Worked example by Lab News.",
+    "tool_name": "Check your dilution in BenchMate",
+    "tool_url": "https://benchmate.nexagenlabs.com/molarity"
+  },
+  "closing": [
+    "Have you ever had a structure prediction that looked convincing and turned out wrong at the bench? Reply and tell me what gave it away. I will share the best answers, without names, in a future issue.",
+    "The next issue lands on Monday."
+  ]
+}

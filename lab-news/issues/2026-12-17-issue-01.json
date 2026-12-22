@@ -11,9 +11,18 @@
     "image_caption": "Predicted phosphorylation sites on yeast RPB1 (AF-P04050-F1), coloured by site trust tier. Screenshot: [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/entry/P04050), EMBL-EBI. Kinome predictions are CC BY-NC."
   },
   "highlights": [
-    { "value": "150M+", "label": "kinase predictions now free in the AlphaFold Database" },
-    { "value": "~4x", "label": "GFP expression from AI-designed codons in human cells" },
-    { "value": "18.7%", "label": "of NIH grant continuations paid over 30 days late, 2025 to mid-2026" }
+    {
+      "value": "150M+",
+      "label": "kinase predictions now free in the AlphaFold Database"
+    },
+    {
+      "value": "~4x",
+      "label": "GFP expression from AI-designed codons in human cells"
+    },
+    {
+      "value": "18.7%",
+      "label": "of NIH grant continuations paid over 30 days late, 2025 to mid-2026"
+    }
   ],
   "editor_note": [
     "Welcome to the first Lab News. Every week I go through what changed in lab science and AI tools, keep only what could change how you work at the bench, and say plainly what I would do with it.",
@@ -32,7 +41,8 @@
         "Read it as a shortlist, not an answer. A top-12 rank still leaves a dozen kinases to rule out, so start with sites in the High and Very high tiers. Tyrosine kinases are not covered yet."
       ],
       "source_name": "Google DeepMind",
-      "source_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/"
+      "source_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "try": "Pick one protein from your last phosphoproteomics run, open its AlphaFold Database entry, and write down the top three kinases for a site in the High or Very high tier."
     },
     {
       "tag": "AI tools",
@@ -46,7 +56,8 @@
         "Look at the bar it is measured against, though: beating a statistical average. That tells you how hard this problem still is. Use it to rank, then run the dose-response. Nothing it predicts replaces the plate."
       ],
       "source_name": "Google DeepMind",
-      "source_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/"
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/",
+      "try": "Before you use it on your own data, run the free Colab notebook from the release on one public dataset, so you know what a good and a bad prediction look like."
     },
     {
       "tag": "Molecular biology",
@@ -60,7 +71,8 @@
         "If expression is your bottleneck, order the model's design next to your usual optimised version and test both in the same transfection. It costs one extra gene synthesis, and you learn whether it works for your protein. You need a GPU and some Python, or a collaborator who has both."
       ],
       "source_name": "NVIDIA Technical Blog",
-      "source_url": "https://developer.nvidia.com/blog/boost-protein-expression-and-predict-variant-effects-with-codonfm-5b/"
+      "source_url": "https://developer.nvidia.com/blog/boost-protein-expression-and-predict-variant-effects-with-codonfm-5b/",
+      "try": "Next time you order a gene, add the model's design as a second construct and compare both in the same transfection."
     },
     {
       "tag": "Funding and careers",
@@ -77,7 +89,8 @@
       "image_alt": "Bar chart: share of NIH grant continuations paid more than 30 days late. Grants without flagged words rose from 4.8% (2013 to 2024) to 17.1% (January 2025 to June 2026). Grants with flagged words rose from 6.2% to 34.1%.",
       "image_caption": "Data from Kiang and Tsai, JAMA Health Forum, December 2026. Chart by Lab News.",
       "source_name": "JAMA Health Forum (via PubMed Central)",
-      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13863029/"
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13863029/",
+      "try": "Ask your PI or grants office this week when your grant's next budget period starts and whether the notice of award has arrived."
     }
   ],
   "bench_tip": {
@@ -96,5 +109,32 @@
   "closing": [
     "That is the first issue. If something went wrong at your bench this week, a calculation, a protocol step, a reagent that behaved oddly, reply and tell me. The best tips come from real mistakes, mine included.",
     "The next issue lands on Monday."
+  ],
+  "email_subject": "AlphaFold now names the kinase behind your phosphosite",
+  "email_preview": "Plus an open model that predicts drug responses, a 4x expression boost, and one weighing mistake to stop making.",
+  "you_will_learn": [
+    "How to find the likely kinase behind a phosphosite, free, in the AlphaFold Database",
+    "When an AI model that predicts cell responses is worth using, and when it is not",
+    "A cheap way to test AI codon optimisation on your own protein",
+    "What late NIH payments mean for your salary and reagent budget",
+    "The hydrate mistake that quietly turns a 1 M stock into 0.75 M"
+  ],
+  "terms": [
+    {
+      "term": "Kinase",
+      "meaning": "an enzyme that adds a phosphate group to a protein, which often switches that protein on or off."
+    },
+    {
+      "term": "Phosphosite",
+      "meaning": "the exact amino acid (a serine, threonine or tyrosine) that receives the phosphate."
+    },
+    {
+      "term": "Codon optimisation",
+      "meaning": "changing synonymous codons in a gene so cells make more protein, without changing the amino acid sequence."
+    },
+    {
+      "term": "Noncompeting continuation",
+      "meaning": "NIH's yearly release of money for a grant that was already approved for several years."
+    }
   ]
 }

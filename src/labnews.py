@@ -16,7 +16,9 @@ Rules (from the Lab News spec):
 
 Issue fields: issue, slug, date (YYYY-MM-DD), draft, title, description, highlights[],
 editor_note[], news[] (tag, title, summary, take, source_name, source_url, image...),
-bench_tip (title, body[], tool_name, tool_url), closing[].
+bench_tip (title, body[], tool_name, tool_url), closing[],
+email_subject and email_preview (optional; used for the Kit broadcast and the email's hidden preview text),
+you_will_learn[] (3 to 5 learner outcomes), news[].try (one action for this week), terms[] ({term, meaning}).
 Text fields accept **bold**, *italic* and [link text](https://...).
 """
 import html, json, os, re
@@ -181,6 +183,7 @@ def issue_body(i, prev, nxt, crumbs_html, form_id):
 {figure(s.get("image"), s.get("image_alt"), s.get("image_caption"))}
 {p(s.get("summary"))}
 {f'<aside class="ln-take"><span class="ln-take-label">Why it matters at the bench</span>{p(s["take"])}</aside>' if s.get("take") else ""}
+{f'<aside class="ln-try"><span class="ln-try-label">Try this week</span><p>{inline(s["try"])}</p></aside>' if s.get("try") else ""}
 <p class="ln-source">Source: <a href="{e(s["source_url"])}" target="_blank" rel="noopener">{e(s.get("source_name") or host(s["source_url"]))}</a></p>
 </article>''' for n, s in enumerate(i["news"], 1))
     t = i["bench_tip"]
@@ -202,8 +205,10 @@ def issue_body(i, prev, nxt, crumbs_html, form_id):
 </div></header>
 <div class="wrap ln-col">
 {f'<div class="ln-stats">{stats}</div>' if stats else ""}
+{f'<section class="ln-learn"><h2 class="ln-learn-h">In this issue you will learn</h2><ul>{"".join(f"<li>{inline(x)}</li>" for x in i["you_will_learn"])}</ul></section>' if i.get("you_will_learn") else ""}
 {f'<section class="ln-note"><h2 class="ln-h2">This week</h2>{p(i["editor_note"])}</section>' if i.get("editor_note") else ""}
 <section class="ln-stories" aria-labelledby="what-changed"><h2 class="ln-h2" id="what-changed">What changed</h2>{stories}</section>
+{f'<section class="ln-terms" aria-labelledby="terms-h"><h2 class="ln-h2" id="terms-h">Words of the week, in plain English</h2><dl>{"".join(f"<dt>{e(x['term'])}</dt><dd>{inline(x['meaning'])}</dd>" for x in i["terms"])}</dl></section>' if i.get("terms") else ""}
 <section class="ln-tip" aria-labelledby="tip-h"><span class="kicker">Bench tip of the week</span>
 <h2 id="tip-h">{inline(t["title"])}</h2>{p(t.get("body"))}{figure(t.get("image"), t.get("image_alt"), t.get("image_caption"), "ln-fig ln-fig-tip")}{tool}</section>
 {f'<section class="ln-close">{p(i["closing"])}<p class="ln-sign">Suryaprakash</p></section>' if i.get("closing") else ""}
@@ -254,45 +259,78 @@ def archive_ld(published, U):
 
 # ------------------------------------------------------------------ email (paste into Kit)
 def email_html(i, U):
-    c = {"ink": "#0e1829", "muted": "#5d6c83", "line": "#e1e6ee", "accent": "#087a69", "blue": "#1f5fc4", "bg": "#f4f6fa"}
+    """Email version for the Kit broadcast. Text-led, one image, learner-first:
+    what you will learn, a "Try this week" step per story, plain-language terms."""
+    c = {"ink": "#0e1829", "muted": "#5d6c83", "line": "#e1e6ee", "accent": "#087a69", "blue": "#1f5fc4",
+         "bg": "#f4f6fa", "soft": "#eef8f6", "softline": "#cfe9e4", "blue_soft": "#eef3fc", "amber_soft": "#fbf6ec", "amber_line": "#efe0bf", "amber": "#8a5a00"}
     serif = "Georgia,'Times New Roman',serif"
     IMG = lambda src, alt: (f'<img src="{src if src.startswith("http") else U + src}" alt="{e(alt or "")}" width="536" '
-                            f'style="display:block;width:100%;max-width:536px;height:auto;border-radius:8px;border:1px solid {c["line"]};margin:0 0 14px">') if src else ""
-    P = lambda v: "".join(f'<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:{c["ink"]}">{inline(t)}</p>' for t in paras(v))
+                            f'style="display:block;width:100%;max-width:536px;height:auto;border-radius:8px;border:1px solid {c["line"]};margin:0 0 16px">') if src else ""
+    P = lambda v, size=16: "".join(f'<p style="margin:0 0 14px;font-size:{size}px;line-height:1.6;color:{c["ink"]}">{inline(t)}</p>' for t in paras(v))
+    label = lambda txt, col: f'<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:{col}">{txt}</p>'
+    web = U + url_of(i)
+
+    learn = i.get("you_will_learn") or [plain(s["title"]) for s in i["news"]]
+    learn_box = (f'<tr><td style="padding:18px 20px;background:{c["soft"]};border:1px solid {c["softline"]};border-radius:10px">'
+                 + label("In this issue you will learn", c["accent"])
+                 + '<ul style="margin:0;padding:0 0 0 20px">'
+                 + "".join(f'<li style="margin:0 0 6px;font-size:15px;line-height:1.5;color:{c["ink"]}">{inline(x)}</li>' for x in learn)
+                 + f'</ul><p style="margin:10px 0 0;font-size:13px;color:{c["muted"]}">About {read_mins(i)} minutes to read. Each story ends with one thing you can try this week.</p></td></tr>'
+                 '<tr><td style="height:8px;font-size:0;line-height:0">&nbsp;</td></tr>')
+
     stories = "".join(f'''
-<tr><td style="padding:22px 0;border-top:1px solid {c["line"]}">
-<p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">{num(n)} · {e(s.get("tag") or "Update")}</p>
+<tr><td style="padding:24px 0 22px;border-top:1px solid {c["line"]}">
+<p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:700">{num(n)} · {e(s.get("tag") or "Update")}</p>
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(s["title"])}</h2>
-{IMG(s.get("image"), s.get("image_alt"))}{P(s.get("summary"))}
-{f'<div style="border-left:3px solid {c["blue"]};padding:4px 0 4px 14px;margin:0 0 12px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:{c["blue"]}">Why it matters at the bench</p>{P(s["take"])}</div>' if s.get("take") else ""}
+{P(s.get("summary"))}
+{f'<div style="border-left:3px solid {c["blue"]};background:{c["blue_soft"]};padding:12px 14px;margin:0 0 12px;border-radius:0 8px 8px 0">{label("Why it matters at the bench", c["blue"])}{P(s["take"], 15)}</div>' if s.get("take") else ""}
+{f'<div style="border:1px dashed {c["accent"]};padding:10px 14px;margin:0 0 12px;border-radius:8px">{label("Try this week", c["accent"])}<p style="margin:0;font-size:15px;line-height:1.55;color:{c["ink"]}">{inline(s["try"])}</p></div>' if s.get("try") else ""}
 <p style="margin:0;font-size:14px;color:{c["muted"]}">Source: <a href="{e(s["source_url"])}" style="color:{c["accent"]}">{e(s.get("source_name") or host(s["source_url"]))}</a></p>
 </td></tr>''' for n, s in enumerate(i["news"], 1))
+
+    terms = i.get("terms") or []
+    terms_box = (f'<tr><td style="padding:20px;background:{c["amber_soft"]};border:1px solid {c["amber_line"]};border-radius:10px">'
+                 + label("Words of the week, in plain English", c["amber"])
+                 + "".join(f'<p style="margin:0 0 8px;font-size:15px;line-height:1.55;color:{c["ink"]}"><strong>{e(x["term"])}:</strong> {inline(x["meaning"])}</p>' for x in terms)
+                 + '</td></tr><tr><td style="height:16px;font-size:0;line-height:0">&nbsp;</td></tr>') if terms else ""
+
     t = i["bench_tip"]
     btn = (f'<a href="{e(t["tool_url"])}" style="display:inline-block;background:{c["accent"]};color:#ffffff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600;font-size:15px">'
            f'{e(t.get("tool_name") or "Try it in BenchMate")}</a>') if t.get("tool_url") else ""
-    web = U + url_of(i)
-    return f'''<!DOCTYPE html>
+    out = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="canonical" href="{web}"><title>{e(plain(i["title"]))}</title></head>
+<meta name="robots" content="noindex"><link rel="canonical" href="{web}"><title>{e(plain(i.get("email_subject") or i["title"]))}</title></head>
 <body style="margin:0;background:{c["bg"]};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{e(i.get("email_preview") or i["description"])}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{c["bg"]}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;padding:32px">
 <tr><td>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:{c["ink"]}">Hi, Suryaprakash here. This is this week's Lab News, which you signed up for on nexagenlabs.com. Hit reply any time: I read every reply.</p>
 <p style="margin:0 0 8px;font-size:13px;color:{c["muted"]}">{NAME} · Issue {num(i["issue"])} · {fmt_date(i["date"])}</p>
-<h1 style="margin:0 0 14px;font-family:{serif};font-weight:600;font-size:28px;line-height:1.2;color:{c["ink"]}">{inline(i["title"])}</h1>
+<h1 style="margin:0 0 16px;font-family:{serif};font-weight:600;font-size:28px;line-height:1.2;color:{c["ink"]}">{inline(i["title"])}</h1>
+</td></tr>
+{learn_box}
+<tr><td style="padding-top:12px">
 {IMG((i.get("hero") or {}).get("image"), (i.get("hero") or {}).get("image_alt"))}{P(i.get("editor_note"))}
-<p style="margin:0 0 6px;font-size:14px"><a href="{web}" style="color:{c["accent"]}">Read this issue on the web</a></p>
+<p style="margin:0 0 8px;font-size:14px"><a href="{web}" style="color:{c["accent"]}">Read this issue on the web, with all the images</a></p>
 </td></tr>
 {stories}
-<tr><td style="padding:22px;background:#eef8f6;border:1px solid #cfe9e4;border-radius:10px">
-<p style="margin:0 0 6px;font-size:13px;color:{c["accent"]};font-weight:600">Bench tip of the week</p>
+{terms_box}
+<tr><td style="padding:22px;background:{c["soft"]};border:1px solid {c["softline"]};border-radius:10px">
+{label("Bench tip of the week", c["accent"])}
 <h2 style="margin:0 0 10px;font-family:{serif};font-weight:600;font-size:21px;line-height:1.3;color:{c["ink"]}">{inline(t["title"])}</h2>
-{P(t.get("body"))}{IMG(t.get("image"), t.get("image_alt"))}{btn}
+{P(t.get("body"))}{btn}
 </td></tr>
 <tr><td style="padding-top:22px">{P(i.get("closing"))}<p style="margin:0;font-family:{serif};font-style:italic;font-size:18px;color:{c["ink"]}">Suryaprakash</p>
-<p style="margin:18px 0 0;font-size:13px;color:{c["muted"]}">Suryaprakash Tripathy, {e(AUTHOR_ROLE)}. <a href="{U}{SECTION}" style="color:{c["muted"]}">All issues</a></p></td></tr>
+<p style="margin:18px 0 0;font-size:14px;line-height:1.55;color:{c["ink"]}">Keep learning, free: <a href="{U}/certification" style="color:{c["accent"]}">earn a free certificate</a> by practising lab calculations and short quizzes on nexagenlabs.com.</p>
+<p style="margin:18px 0 0;font-size:13px;color:{c["muted"]}">Suryaprakash Tripathy, {e(AUTHOR_ROLE)}. <a href="{U}{SECTION}" style="color:{c["muted"]}">All issues</a></p>
+<p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:{c["muted"]}">You get this because you signed up for Lab News on nexagenlabs.com. To keep it in your main inbox, add news@nexagenlabs.com to your contacts. In Gmail, if it landed in Promotions, drag it to Primary and click Yes when asked.</p></td></tr>
 </table></td></tr></table></body></html>
 '''
+    # links written inside text (from inline()) get the brand colour too
+    # tag links back to the site so the site knows the reader already subscribes (hides the invitation card)
+    out = re.sub(r'href="(' + re.escape(U) + r'[^"#?]*)(#[^"]*)?"', lambda m: f'href="{m.group(1)}?ref=lab-news-email{m.group(2) or ""}"', out)
+    return out.replace('target="_blank" rel="noopener">', f'target="_blank" rel="noopener" style="color:{c["accent"]}">')
 
 
 # ------------------------------------------------------------------ feed
