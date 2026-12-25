@@ -7,7 +7,7 @@
 import json, os, re, shutil, html, hashlib
 from datetime import date
 from data import (SITE, BM, VH, BENCHMATE_TOOLS, VERIHELIX_TOOLS, VERIHELIX_GROUPS, PROPERTIES, BOOKS, CREDENTIALS,
-                  FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS, FILM)
+                  FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS, FILMS)
 from guides import GUIDES
 from courses import COURSES, FREE_COURSES
 import labnews
@@ -408,13 +408,14 @@ def finder():
 <h2>What do you need to do today?</h2>
 <div class="jobs" role="group" aria-label="Pick a task">{jobs}</div>{outs}</div></div></section>'''
 
-def film_section():
-    f = FILM
+def film_section(key="home", crumbs=""):
+    """A film with its motto as the page's h1. It is always the first thing on the page."""
+    f = FILMS[key]
     src = f'data-yt="{f["youtube"]}"' if f["youtube"] else f'data-mp4="{f["file"]}"'
-    return f'''<section class="hero film-hero" id="film"><div class="wrap">
-<h1 class="rise">Empowering the world,<br><span class="accent-t">by empowering researchers.</span></h1>
-<p class="lead rise">Free tools, guides and courses, so nothing stands between you and your work.</p>
-<button class="video film rise" type="button" {src} data-yt-title="{e(f["title"])}" aria-label="Play the NexagenLabs film, {f["length"]}, with sound">
+    lead = f'<p class="lead rise">{e(f["lead"])}</p>\n' if f["lead"] else ""
+    return f'''<section class="hero film-hero{" film-top" if crumbs else ""}" id="film"><div class="wrap">
+{crumbs}<h1 class="rise">{e(f["motto"][0])}<br><span class="accent-t">{e(f["motto"][1])}</span></h1>
+{lead}<button class="video film rise" type="button" {src} data-yt-title="{e(f["title"])}" aria-label="Play the {e(f["name"])} film, {f["length"]}, with sound">
 <img src="{f["poster"]}" alt="" width="1280" height="720" fetchpriority="high" decoding="async"><span class="video-play">{icon("play")}</span><span class="video-cap">Watch the film, {f["length"]}</span></button>
 </div></section>'''
 
@@ -563,9 +564,10 @@ def benchmate():
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@id": U + "/#org"},
            "author": {"@id": U + "/about#person"}, "featureList": [n for n, *_ in BENCHMATE_TOOLS],
            "description": "Free, offline, no-login lab calculators for molarity, dilutions, buffers, percent solutions and unit conversion."}
-    body = f'''<section class="hero"><div class="wrap hero-grid">
-<div>{crumbs_html([("Home","/"),("BenchMate","/benchmate")])}
-<h1 class="rise">BenchMate: the lab calculator built for the bench.</h1>
+    body = f'''{film_section("benchmate", crumbs_html([("Home","/"),("BenchMate","/benchmate")]))}
+<section class="hero hero-tools"><div class="wrap hero-grid">
+<div>
+<h2 class="rise h1ish">BenchMate: the lab calculator built for the bench.</h2>
 <p class="lead rise">Molarity, C1V1 dilutions, serial dilutions, buffer recipes and percent solutions in one fast, offline-ready web app. Verified data, clear warnings, nothing to install.</p>
 <div class="actions rise"><a class="btn btn-primary" href="{BM}/" target="_blank" rel="noopener" data-ev="open_benchmate" data-label="bm-hero">Open BenchMate {EXT}</a><a class="btn btn-ghost" href="#bm-tools">See all {len(BENCHMATE_TOOLS)} tools</a></div>
 <ul class="facts rise"><li><b>370</b>verified compounds</li><li><b>40</b>buffers</li><li><b>100</b>quiz questions</li><li><b>0</b>logins</li></ul>
@@ -760,9 +762,9 @@ def games():
     items = [{"@type": ["Game", "LearningResource"], "name": g["name"], "url": f'{U}/games/{g["slug"]}', "description": g["desc"],
               "isAccessibleForFree": True, "learningResourceType": "game", "teaches": ", ".join(g["learn"]), "inLanguage": "en"} for g in GAME_LIST]
     il = {"@type": "ItemList", "name": "NexagenLabs Lab Games", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(items)]}
-    body = f'''<section class="hero games-hero"><div class="wrap">
-{crumbs_html([("Home","/"),("Lab Games","/games/")])}
-<h1 class="rise" style="max-width:17ch">Lab games for the gaps between experiments.</h1>
+    body = f'''{film_section("games", crumbs_html([("Home","/"),("Lab Games","/games/")]))}
+<section class="hero hero-tools games-hero"><div class="wrap">
+<h2 class="rise h1ish">Lab games for the gaps between experiments.</h2>
 <p class="lead rise">Waiting on a spin, a gel or an incubation? Play a two-minute round. Each game drills a skill you use at the bench, explains every answer, and makes new questions every time, so the levels never run out.</p>
 <div class="actions rise"><a class="btn btn-primary" href="/games/centrifuge-balance" data-ev="game_card" data-label="hero">Play Centrifuge Balance</a><a class="btn btn-ghost" href="#games">See all four games</a></div>
 <ul class="facts rise"><li><b>4</b>games</li><li><b>∞</b>levels</li><li><b>2</b>minutes a round</li><li><b>0</b>logins</li></ul>
@@ -1044,8 +1046,9 @@ def books_index():
     free_items = {"@type": "ItemList", "name": "Free Bench Ready guides", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "Book", "name": f'{f["series"]}: {f["title"]}', "url": f["url"], "author": {"@id": U + "/about#person"},
          "numberOfPages": f["pages"], "bookFormat": "https://schema.org/EBook", "isAccessibleForFree": True, "description": f["desc"]}} for i, f in enumerate(FREE_BOOKS)]}
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs_html([("Home","/"),("Books","/books/")])}
-<h1>Books and free guides</h1>
+    body = f'''{film_section("books", crumbs_html([("Home","/"),("Books","/books/")]))}
+<section class="page-hero hero-tools"><div class="wrap">
+<h2 class="h1ish">Books and free guides</h2>
 <p class="lead">Start with a free guide. When you want the full method, the books go deeper: technical handbooks with tested code and free tools, and clear, evidence-first science for general readers.</p>
 </div></section>
 <section class="sec-tight" id="free"><div class="wrap">
@@ -1458,7 +1461,8 @@ if __name__ == "__main__":
     for b in BOOKS: book_page(b)
     guides_index()
     for g in GUIDES: guide_page(g)
-    LAB_NEWS[:] = labnews.build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, SITE.get("kit_form_id"))
+    LAB_NEWS[:] = labnews.build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, SITE.get("kit_form_id"),
+                                film_section("lab-news", crumbs_html([("Home", "/"), ("Lab News", "/lab-news/")])))
     about(); contact(); privacy(); thanks(); notfound(); starter_kit(); kit_download()
     static()
     if PREVIEW:

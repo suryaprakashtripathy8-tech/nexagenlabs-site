@@ -245,7 +245,22 @@ VH_CERTS = [
 ]
 JOBS.append(("Earn a free certificate", [("Certificate", "Bench Fundamentals", "50 correct answers in the Technique Quiz", BM + "/quiz"), ("Certificate", "AI Foundations for Biotechnologists", "VeriHelix track 1", VH + "/certificates/take/?track=foundations"), ("Page", "All free certificates", "Seven certificates and a capstone", "/certification")]))
 
-# The NexagenLabs film on the home page. Put the YouTube video ID in "youtube" once the film is
-# public there; while it is empty the site plays its own copy (assets/video), loaded only on play.
-FILM = {"youtube": "", "file": "/assets/video/nexagenlabs-film-720.mp4", "poster": "/assets/img/film-poster.webp",
-        "title": "NexagenLabs: empowering the world, by empowering researchers", "length": "1 min 14 s"}
+# The films. Each one opens its page, under a single motto line. Put a YouTube video ID in "youtube"
+# once a film is public there; while it is empty the site plays its own copy, loaded only on play.
+FILMS = {
+    "home": {"youtube": "", "file": "/assets/video/nexagenlabs-film-720.mp4", "poster": "/assets/img/film-poster.webp",
+             "title": "NexagenLabs: empowering the world, by empowering researchers", "name": "NexagenLabs", "length": "1 min 14 s",
+             "motto": ("Empowering the world,", "by empowering researchers."), "lead": "Free tools, guides and courses, so nothing stands between you and your work."},
+    "benchmate": {"youtube": "", "file": "/assets/video/benchmate-film-720.mp4", "poster": "/assets/img/film-benchmate.webp",
+             "title": "BenchMate: good science starts with the right numbers", "name": "BenchMate", "length": "1 min 44 s",
+             "motto": ("Good science starts", "with the right numbers."), "lead": ""},
+    "books": {"youtube": "", "file": "/assets/video/books-film-720.mp4", "poster": "/assets/img/film-books.webp",
+             "title": "NexagenLabs books: every failed experiment has a reason, and you can find it", "name": "books", "length": "1 min 39 s",
+             "motto": ("Every failed experiment has a reason,", "and you can find it."), "lead": ""},
+    "lab-news": {"youtube": "", "file": "/assets/video/lab-news-film-720.mp4", "poster": "/assets/img/film-lab-news.webp",
+             "title": "Lab News: stay close to the science, even in your busiest week", "name": "Lab News", "length": "1 min 15 s",
+             "motto": ("Stay close to the science,", "even in your busiest week."), "lead": ""},
+    "games": {"youtube": "", "file": "/assets/video/games-film-720.mp4", "poster": "/assets/img/film-games.webp",
+             "title": "Lab Games: turn waiting time into a stronger skill", "name": "Lab Games", "length": "1 min 41 s",
+             "motto": ("Turn waiting time", "into a stronger skill."), "lead": ""},
+}

@@ -383,6 +383,7 @@ html[data-theme="light"] .cover{box-shadow:inset 5px 0 0 rgba(255,255,255,.07),i
 .film-hero{text-align:center;padding-top:clamp(26px,4vh,46px);padding-bottom:clamp(40px,6vw,72px)}
 .film-hero h1{font-size:clamp(2rem,4vw,3.35rem);line-height:1.08;margin:0 auto 12px;max-width:none}
 .film-hero .lead{margin:0 auto 26px;max-width:760px;text-wrap:balance}
+.film-top .crumbs{justify-content:center;margin-bottom:12px}
 .accent-t{color:var(--accent)}
 .film{max-width:min(960px,calc((100vh - 330px)*1.7778));min-width:min(100%,620px);margin-inline:auto}
 .film .video-play{top:54%}
