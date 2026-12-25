@@ -411,11 +411,11 @@ def finder():
 def film_section():
     f = FILM
     src = f'data-yt="{f["youtube"]}"' if f["youtube"] else f'data-mp4="{f["file"]}"'
-    return f'''<section class="sec film-sec" id="film"><div class="wrap">
-<div class="sec-head"><h2>One person at a bench. A hundred small questions.</h2>
-<p class="lead">See what NexagenLabs is for, and why it is free. {f["length"]}, with sound.</p></div>
-<button class="video film" type="button" {src} data-yt-title="{e(f["title"])}" aria-label="Play the NexagenLabs film">
-<img src="{f["poster"]}" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="video-play">{icon("play")}</span></button>
+    return f'''<section class="hero film-hero" id="film"><div class="wrap">
+<h1 class="rise">Empowering the world,<br><span class="accent-t">by empowering researchers.</span></h1>
+<p class="lead rise">Free tools, guides and courses, so nothing stands between you and your work.</p>
+<button class="video film rise" type="button" {src} data-yt-title="{e(f["title"])}" aria-label="Play the NexagenLabs film, {f["length"]}, with sound">
+<img src="{f["poster"]}" alt="" width="1280" height="720" fetchpriority="high" decoding="async"><span class="video-play">{icon("play")}</span><span class="video-cap">Watch the film, {f["length"]}</span></button>
 </div></section>'''
 
 def free_course_block(where):
@@ -456,9 +456,11 @@ def home():
     ]
     n_tools = len(BENCHMATE_TOOLS) + len(VERIHELIX_TOOLS)
     body = f'''
-<section class="hero"><div class="wrap hero-grid">
+{film_section()}
+
+<section class="hero hero-tools"><div class="wrap hero-grid">
 <div>
-<h1 class="rise">Bench-tested tools for the people who do the science.</h1>
+<h2 class="rise h1ish">Bench-tested tools for the people who do the science.</h2>
 <p class="lead rise">NexagenLabs makes free calculators, AI-checking tools, companion code and field-tested guides for wet-lab and computational biologists. Built by a working researcher, checked against real protocols, free to use.</p>
 <div class="actions rise">
 <a class="btn btn-primary" href="{BM}/" target="_blank" rel="noopener" data-ev="open_benchmate" data-label="hero">Open BenchMate {EXT}</a>
@@ -470,8 +472,6 @@ def home():
 </div>
 {console(HERO_TABS, {"c1v1": {"c1": "1", "c1u": "mM", "c2": "50", "c2u": "µM", "v2": "10", "v2u": "mL"}})}
 </div></section>
-
-{film_section()}
 
 {finder()}
 
