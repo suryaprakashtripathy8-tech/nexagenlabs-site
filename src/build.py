@@ -609,9 +609,9 @@ def verihelix():
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@id": U + "/#org"},
            "author": {"@id": U + "/about#person"}, "featureList": [n for n, *_ in VERIHELIX_TOOLS],
            "description": "Free, no-login tools that help biotechnologists use AI and check what AI gives them."}
-    body = f'''<section class="hero"><div class="wrap">
-{crumbs_html([("Home","/"),("VeriHelix","/verihelix")])}
-<h1 class="rise" style="max-width:17ch">VeriHelix: use AI in your research, then check it.</h1>
+    body = f'''{film_section("verihelix", crumbs_html([("Home","/"),("VeriHelix","/verihelix")]))}
+<section class="hero hero-tools"><div class="wrap">
+<h2 class="rise h1ish" style="max-width:19ch">VeriHelix: use AI in your research, then check it.</h2>
 <p class="lead rise">A free workbench for AI-era biotechnology. Verify the references an AI gave you, read an AlphaFold model properly, screen a molecule, look up a variant and audit an ML study for leakage.</p>
 <div class="actions rise"><a class="btn btn-primary" href="{VH}/" target="_blank" rel="noopener" data-ev="open_tool" data-label="vh-hero">Open VeriHelix {EXT}</a><a class="btn btn-ghost" href="/books/ai-for-biotech">The book behind it</a></div>
 <ul class="facts rise"><li><b>{len(VERIHELIX_TOOLS)}</b>tools</li><li><b>{len(VERIHELIX_GROUPS)}</b>areas of work</li><li><b>0</b>logins</li></ul>
