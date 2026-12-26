@@ -122,10 +122,10 @@ GUIDES = [
 "body": """
 <p>A serial dilution is a chain of small, identical dilutions. It gets you from a dense culture or a concentrated standard down to a countable or measurable range without ever pipetting a tiny volume.</p>
 <h2 id="why">Why dilute in series</h2>
-<p>Getting from 10⁹ cells/mL to 100 cells/mL in one step would need a 1:10,000,000 dilution. No pipette does that. Six 1:10 steps do it with 100 µL into 900 µL each time. Each step is easy to pipette and easy to check.</p>
+<p>Getting from 10⁹ cells/mL to 100 cells/mL in one step would need a 1:10,000,000 dilution. No pipette does that. Seven 1:10 steps do it with 100 µL into 900 µL each time. Each step is easy to pipette and easy to check.</p>
 <h2 id="factor">Dilution factor</h2>
 <div class="formula">dilution factor = final volume / sample volume = (sample + diluent) / sample</div>
-<p>100 µL into 900 µL is a 1:10 dilution, factor 10. 50 µL into 50 µL is 1:2. The total dilution after n identical steps is the step factor raised to n. Six 1:10 steps give 10⁶.</p>
+<p>100 µL into 900 µL is a 1:10 dilution, factor 10. 50 µL into 50 µL is 1:2. The total dilution after n identical steps is the step factor raised to n. Seven 1:10 steps give 10⁷.</p>
 <div class="callout tip"><p>"1:10" in most biology protocols means 1 part in 10 total, not 1 part plus 10 parts. A few older chemistry texts use the second meaning. If a protocol is ambiguous, check what total volume it expects.</p></div>
 <h2 id="tables">Ready-made series</h2>
 <h3>Tenfold series (100 µL into 900 µL)</h3>
@@ -142,7 +142,7 @@ GUIDES = [
 <div class="formula">CFU/mL = colonies ÷ (volume plated in mL × dilution)</div>
 <p>Say 10⁻⁶ gives 54 colonies from 100 µL plated. CFU/mL = 54 / (0.1 × 10⁻⁶) = <strong>5.4 × 10⁸ CFU/mL</strong>. Count plates in the 30-300 colony range. Below that the count is noisy. Above it colonies merge.</p>
 <h2 id="errors">How errors compound</h2>
-<p>Each step carries its own pipetting error, and the errors multiply down the chain. A 2% error per step becomes about 13% after six steps (1.02⁶ ≈ 1.13). Three habits keep it down:</p>
+<p>Each step carries its own pipetting error, and the errors multiply down the chain. A 2% error per step becomes about 15% after seven steps (1.02⁷ ≈ 1.15). Three habits keep it down:</p>
 <ul>
 <li><strong>Change tips every step.</strong> Carry-over from a dense tube inflates every tube after it.</li>
 <li><strong>Mix properly.</strong> Pipette up and down 5-8 times or vortex briefly. Unmixed tubes are the biggest source of bad series.</li>
@@ -174,7 +174,7 @@ GUIDES = [
 <table><thead><tr><th>Buffer</th><th>pKa (25 °C)</th><th>Useful range</th></tr></thead><tbody>
 <tr><td>Acetate</td><td>4.76</td><td>3.8-5.8</td></tr>
 <tr><td>MES</td><td>6.1</td><td>5.5-6.7</td></tr>
-<tr><td>Phosphate (H₂PO₄⁻)</td><td>7.2</td><td>6.2-8.2</td></tr>
+<tr><td>Phosphate (H₂PO₄⁻)</td><td>7.2 (about 6.8 at 0.1 M)</td><td>6.2-8.2</td></tr>
 <tr><td>HEPES</td><td>7.5</td><td>6.8-8.2</td></tr>
 <tr><td>Tris</td><td>8.1</td><td>7.0-9.0</td></tr>
 <tr><td>Glycine (amine)</td><td>9.6</td><td>8.8-10.6</td></tr>
@@ -210,7 +210,7 @@ GUIDES = [
 <li>Approach the target slowly. Overshoot and back-titration add salt you did not plan for.</li>
 <li>Rinse the probe between solutions and store it wet in storage solution, never in water.</li>
 </ul>
-<p>BenchMate's buffer generator scales 40 common recipes to any volume and pH, and flags the temperature effect for Tris.</p>
+<p>BenchMate's buffer generator scales 40 common recipes to any volume, adjusts the pH where the buffer allows it, and flags the temperature effect for Tris.</p>
 """,
 "faq": [
 ("How do I make 1X PBS?","For 1 L: dissolve 8.0 g NaCl, 0.2 g KCl, 1.44 g Na₂HPO₄ and 0.24 g KH₂PO₄ in about 800 mL water, check the pH is 7.4, then make up to 1 L and sterilise."),
