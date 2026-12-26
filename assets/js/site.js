@@ -101,7 +101,7 @@
       var c0 = num(w, "c0") * CU[val(w, "cu")], f = num(w, "f"), n = Math.min(12, Math.max(1, Math.round(num(w, "n")))), t = num(w, "t");
       if (!(c0 > 0 && f > 1 && t > 0)) return out(w, "Per tube", "…", "Enter a start concentration, a factor above 1 and a transfer volume.");
       var dil = t * (f - 1), rows = "";
-      for (var i = 1; i <= n; i++) rows += "<tr><td>" + i + "</td><td>1:" + trim(Math.pow(f, i), 0) + "</td><td>" + conc(c0 / Math.pow(f, i)) + "</td></tr>";
+      for (var i = 1; i <= n; i++) rows += "<tr><td>" + i + "</td><td>1:" + trim(Math.pow(f, i), Math.pow(f, i) < 100 ? 2 : 0) + "</td><td>" + conc(c0 / Math.pow(f, i)) + "</td></tr>";
       out(w, "Per tube", trim(t, 1) + " µL into " + trim(dil, 1) + " µL", "<table><thead><tr><th>Tube</th><th>Total dilution</th><th>Concentration</th></tr></thead><tbody>" + rows + "</tbody></table>");
     },
     pbs: function (w) {
