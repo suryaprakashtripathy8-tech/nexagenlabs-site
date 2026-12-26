@@ -285,6 +285,11 @@ html[data-theme="light"] .cover{box-shadow:inset 5px 0 0 rgba(255,255,255,.07),i
 .free-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media (max-width:1000px){.free-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.free-shelf{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1001px){.free-shelf.n-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.free-shelf.n-4 .cover-t{font-size:.86em}
+.free-shelf.n-1{grid-template-columns:minmax(0,1fr)}
+@media (min-width:641px){.free-shelf.n-1 .free{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:32px;align-content:center}
+.free-shelf.n-1 .free>.cover{grid-row:1/span 6;margin:0}.free-shelf.n-1 .free>.btn{justify-self:start}}
 .free{position:relative;display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:20px;min-width:0}
 .free .cover{width:62%;margin-bottom:20px}
 .free h3{font-size:1.02rem;margin-bottom:4px}
@@ -374,6 +379,19 @@ html[data-theme="light"] .cover{box-shadow:inset 5px 0 0 rgba(255,255,255,.07),i
 .video:hover .video-play,.video:focus-visible .video-play{transform:scale(1.07)}
 @media (prefers-reduced-motion:no-preference){.video:hover img{transform:scale(1.02)}}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.video:has(video)::after,.video:has(iframe)::after{display:none}
+.film-hero{text-align:center;padding-top:clamp(26px,4vh,46px);padding-bottom:clamp(40px,6vw,72px)}
+.film-hero .motto{font-family:var(--f-display);font-weight:500;color:var(--head);letter-spacing:-.02em;font-size:clamp(2rem,4vw,3.35rem);line-height:1.08;margin:0 auto 12px;max-width:none}
+.film-hero .lead{margin:0 auto 26px;max-width:760px;text-wrap:balance}
+.film-top .crumbs{justify-content:center;margin-bottom:12px}
+.accent-t{color:var(--accent)}
+.film{max-width:min(960px,calc((100vh - 330px)*1.7778));min-width:min(100%,620px);margin-inline:auto}
+.film .video-play{top:54%}
+.film .video-cap{left:0;right:0;justify-content:center;font-family:var(--f-body)}
+@media (max-width:640px){.film .video-play{width:56px;height:56px;margin:-28px 0 0 -28px}.film .video-cap{font-size:.8rem;bottom:9px}}
+.hero-tools{border-top:1px solid var(--line)}
+a.video::after{background:none}
 .course-hero .hero-grid{align-items:center}
 @media (max-width:1000px){.course-promo{order:-1}}
 .course-hero h1{font-size:clamp(2.4rem,5vw,4rem)}

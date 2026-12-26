@@ -236,12 +236,13 @@ def arc_card(i, latest=False):
 <span class="kicker">{"Latest: " if latest else ""}Issue {num(i["issue"])}, {fmt_date(i["date"])}</span>
 <{h}>{e(plain(i["title"]))}</{h}><p>{e(i["description"])}</p><span class="ln-tags">{tags}</span></a>'''
 
-def archive_body(published, crumbs_html, form_id):
+def archive_body(published, crumbs_html, form_id, film=""):
     latest, rest = (published[0], published[1:]) if published else (None, [])
     crumbs = [("Home", "/"), (NAME, SECTION)]
     first = arc_card(latest, True) if latest else '<p class="ln-empty">Issue 01 is on its way. Subscribe below and it lands in your inbox the day it comes out.</p>'
     past = f'<section class="ln-list"><h2 class="ln-h2">Past issues</h2>{"".join(arc_card(x) for x in rest)}</section>' if rest else ""
-    return f'''<section class="page-hero ln-hero"><div class="wrap ln-col">{crumbs_html(crumbs)}
+    return f'''{film}
+<section class="page-hero ln-hero hero-tools"><div class="wrap ln-col">
 <span class="kicker">Weekly and free</span>
 <h1>{NAME}</h1>
 <p class="lead">{e(TAGLINE)}</p>
@@ -348,7 +349,7 @@ def feed_xml(published, U):
 
 
 # ------------------------------------------------------------------ build
-def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id):
+def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id, film=""):
     """Called from build.py. Returns the published issues (for search and llms.txt)."""
     issues, published = load()
     rss = f'<link rel="alternate" type="application/rss+xml" title="{NAME}" href="{SECTION}feed.xml">'
@@ -363,7 +364,7 @@ def build(page, write, ld, crumbs_ld, crumbs_html, ORG, PERSON, U, form_id):
              noindex=bool(i.get("draft")), lastmod=i.get("updated") or i["date"])
         write(url_of(i) + "email.html", email_html(i, U))
         print(f'  Lab News {"draft    " if i.get("draft") else "published"} {url_of(i)}')
-    body, crumbs = archive_body(published, crumbs_html, form_id)
+    body, crumbs = archive_body(published, crumbs_html, form_id, film)
     page(SECTION, f"{NAME}: weekly lab science and AI tools digest | NexagenLabs",
          "A free weekly digest for bench scientists: what changed in lab science and AI tools, why it matters at the bench, and one practical tip.",
          body, schema=ld(ORG, PERSON, archive_ld(published, U), crumbs_ld(crumbs)) + rss, active=SECTION, priority="0.8",

@@ -183,10 +183,20 @@ FREE_BOOKS = [
     {"slug": "dna-rna-troubleshooting", "title": "DNA & RNA, From Symptom to Fix", "series": "Bench Ready Troubleshooting, Vol 2", "for": "Anyone extracting DNA or RNA", "pages": 117,
      "desc": "Start from what you measured (NanoDrop, Qubit, gel) and work back to the cause: low yield, degradation, bad 260/230, gDNA carry-over, FFPE and plant samples.",
      "extras": ["9-tab QC and yield workbook", "Printable reading and decision cards", "Message templates"]},
+    {"slug": "cell-culture-troubleshooting", "title": "Cell Culture, From Symptom to Fix", "series": "Bench Ready Troubleshooting, Vol 3", "for": "Anyone keeping cells alive", "pages": 109,
+     "desc": "Start from what you see in the flask: cloudy medium, mycoplasma, slow growth, cells that will not attach or thaw. 21 chapters, each with what to check first and the test that separates the causes.",
+     "extras": ["11-sheet cell culture workbook", "Printable checklists, logs and decision cards", "Message templates"]},
+    {"slug": "cloning-transformation-troubleshooting", "title": "Cloning & Transformation, From Symptom to Fix", "series": "Bench Ready Troubleshooting, Vol 4", "for": "Anyone building plasmids", "pages": 105,
+     "desc": "No colonies, a plate full of wrong ones, a digest that did not cut, a sequence that does not match. 21 chapters covering digests, ligation, assembly, transformation and screening.",
+     "extras": ["11-sheet cloning workbook", "Printable planning and screening cards", "Message templates"]},
+    {"slug": "docking-without-training-wheels", "title": "Docking Without the Training Wheels", "series": "Companion to the free docking course", "for": "Anyone who has run one docking job", "pages": 28,
+     "desc": "One full run on human ALK with crizotinib, where the top-ranked pose misses the crystal position by 3.23 Å and the third passes at 0.56 Å. Shows you how to check which answer to believe.",
+     "extras": ["Self-check script for your own targets", "One-page target selection checklist"]},
 ]
 FREE_SERIES = [
     ("Bench Ready", "Your first months in a lab", ["bench-ready", "bench-ready-undergrad", "bench-ready-phd"]),
-    ("Bench Ready Troubleshooting", "From symptom to fix", ["pcr-qpcr-troubleshooting", "dna-rna-troubleshooting"]),
+    ("Bench Ready Troubleshooting", "From symptom to fix", ["pcr-qpcr-troubleshooting", "dna-rna-troubleshooting", "cell-culture-troubleshooting", "cloning-transformation-troubleshooting"]),
+    ("Molecular docking", "Goes with the free course", ["docking-without-training-wheels"]),
 ]
 for f in FREE_BOOKS:
     f["url"] = GUM + f["slug"]
@@ -236,6 +246,29 @@ VH_CERTS = [
     ("Responsible AI in Biotech Research", "Clinical evaluation metrics, prevalence and PPV, data leakage, reporting standards, bias and fairness, regulatory pathways.", "Chapters 16 and 19", VH + "/certificates/take/?track=responsible-ai"),
 ]
 JOBS.append(("Earn a free certificate", [("Certificate", "Bench Fundamentals", "50 correct answers in the Technique Quiz", BM + "/quiz"), ("Certificate", "AI Foundations for Biotechnologists", "VeriHelix track 1", VH + "/certificates/take/?track=foundations"), ("Page", "All free certificates", "Seven certificates and a capstone", "/certification")]))
+
+# The films. Each one opens its page, under a single motto line. Put a YouTube video ID in "youtube"
+# once a film is public there; while it is empty the site plays its own copy, loaded only on play.
+FILMS = {
+    "home": {"youtube": "", "file": "/assets/video/nexagenlabs-film-720.mp4", "poster": "/assets/img/film-poster.webp",
+             "title": "NexagenLabs: empowering the world, by empowering researchers", "name": "NexagenLabs", "length": "1 min 14 s",
+             "motto": ("Empowering the world,", "by empowering researchers."), "lead": "Free tools, guides and courses, so nothing stands between you and your work."},
+    "benchmate": {"youtube": "", "file": "/assets/video/benchmate-film-720.mp4", "poster": "/assets/img/film-benchmate.webp",
+             "title": "BenchMate: good science starts with the right numbers", "name": "BenchMate", "length": "1 min 44 s",
+             "motto": ("Good science starts", "with the right numbers."), "lead": ""},
+    "verihelix": {"youtube": "", "file": "/assets/video/verihelix-film-720.mp4", "poster": "/assets/img/film-verihelix.webp",
+             "title": "VeriHelix: let AI help you, and let evidence decide", "name": "VeriHelix", "length": "1 min 42 s",
+             "motto": ("Let AI help you,", "and let evidence decide."), "lead": ""},
+    "books": {"youtube": "", "file": "/assets/video/books-film-720.mp4", "poster": "/assets/img/film-books.webp",
+             "title": "NexagenLabs books: every failed experiment has a reason, and you can find it", "name": "books", "length": "1 min 39 s",
+             "motto": ("Every failed experiment has a reason,", "and you can find it."), "lead": ""},
+    "lab-news": {"youtube": "", "file": "/assets/video/lab-news-film-720.mp4", "poster": "/assets/img/film-lab-news.webp",
+             "title": "Lab News: stay close to the science, even in your busiest week", "name": "Lab News", "length": "1 min 15 s",
+             "motto": ("Stay close to the science,", "even in your busiest week."), "lead": ""},
+    "games": {"youtube": "", "file": "/assets/video/games-film-720.mp4", "poster": "/assets/img/film-games.webp",
+             "title": "Lab Games: turn waiting time into a stronger skill", "name": "Lab Games", "length": "1 min 41 s",
+             "motto": ("Turn waiting time", "into a stronger skill."), "lead": ""},
+}
 
 # BenchMate pages linked from the hub: from the matching guide, and in site search.
 # (title, path, extra search words)
