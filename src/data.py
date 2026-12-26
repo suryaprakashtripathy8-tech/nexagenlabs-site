@@ -161,7 +161,7 @@ CREDENTIALS = [
     ("52", "AIR", "DBT-GATB fellowship, all-India rank"),
     ("820", "AIR", "GATE Biotechnology, all-India rank"),
     ("9.0", "CGPA", "M.Sc. Biotechnology, Pondicherry University"),
-    ("14", "papers", "Book chapters and review articles with Elsevier and Springer Nature"),
+    ("14", "papers", "Book chapters and review articles with Elsevier and Springer Nature, including preprints"),
     ("6", "books", "Published on Amazon across biotech, AI and cancer"),
 ]
 
@@ -229,11 +229,13 @@ JOBS = [
 ]
 
 # Free certificates on the tool sites, gathered on /certification.
-# (name, how to earn it, target, kind, link). kind: "quiz" or "habit".
+# (name, how to earn it, target, kind, link). kind: "quiz" can be earned now; "soon" and "habit" cannot.
+# Buffer Preparation and Dilution Mastery are "soon": the quiz has 2 buffer and 9 dilution questions,
+# fewer than their targets of 30 and 20. Set them back to "quiz" once the questions exist.
 BM_CERTS = [
     ("Bench Fundamentals", "Answer 50 foundation-level questions correctly, across every category of the Technique Quiz.", "50 correct answers", "quiz", BM + "/quiz"),
-    ("Buffer Preparation", "Answer 30 buffer-chemistry questions correctly in the Technique Quiz.", "30 correct answers", "quiz", BM + "/quiz"),
-    ("Dilution Mastery", "Answer 20 dilution questions correctly in the Technique Quiz.", "20 correct answers", "quiz", BM + "/quiz"),
+    ("Buffer Preparation", "Answer 30 buffer-chemistry questions correctly in the Technique Quiz.", "30 correct answers", "soon", BM + "/quiz"),
+    ("Dilution Mastery", "Answer 20 dilution questions correctly in the Technique Quiz.", "20 correct answers", "soon", BM + "/quiz"),
     ("Daily Practice", "Read Today's Technique on BenchMate on 30 days in a row.", "30-day streak", "habit", BM + "/"),
     ("BenchMate Explorer", "Use three different BenchMate tools.", "3 features used", "habit", BM + "/"),
 ]
@@ -266,4 +268,38 @@ FILMS = {
     "games": {"youtube": "", "file": "/assets/video/games-film-720.mp4", "poster": "/assets/img/film-games.webp",
              "title": "Lab Games: turn waiting time into a stronger skill", "name": "Lab Games", "length": "1 min 41 s",
              "motto": ("Turn waiting time", "into a stronger skill."), "lead": ""},
+}
+
+# BenchMate pages linked from the hub: from the matching guide, and in site search.
+# (title, path, extra search words)
+BENCH_PAGES = [
+    ("Cell counting with a hemocytometer", "/technique/cell-counting-haemocytometer", "haemocytometer count cells formula"),
+    ("Trypan blue viability", "/technique/trypan-blue-viability-assessment", "live dead cell counting"),
+    ("Bradford protein quantification", "/technique/bradford-protein-quantification", "bradford assay standard curve"),
+    ("Western blot transfer", "/technique/western-blot-transfer-setup-validation", "wet semi-dry transfer"),
+    ("Setting up a PCR reaction", "/technique/setting-up-a-pcr-reaction", "pcr master mix protocol"),
+    ("Miniprep plasmid DNA", "/technique/miniprep-plasmid-dna", "plasmid extraction protocol"),
+    ("Transformation of competent E. coli", "/technique/transformation-competent-e-coli", "heat shock"),
+    ("Glycerol stocks of bacterial strains", "/technique/making-glycerol-stocks-bacterial-strains", "freezing bacteria"),
+    ("Making a serial dilution correctly", "/technique/making-a-serial-dilution-correctly", "serial dilution pipetting"),
+    ("Preparing a molar stock solution", "/technique/preparing-molar-stock-solution", "molarity stock"),
+    ("Reading a spectrophotometer for DNA and RNA", "/technique/spectrophotometer-nucleic-acid-quantification", "a260 nanodrop"),
+    ("NanoDrop vs Qubit", "/technique/nanodrop-vs-qubit-when-to-use-which", "dna quantification"),
+    ("pH meter calibration", "/technique/ph-meter-calibration-and-use", "ph buffer"),
+    ("PBS recipe", "/recipe/pbs", "phosphate buffered saline"),
+    ("Tris-HCl buffer recipe", "/recipe/tris-hcl", "tris"),
+    ("RIPA buffer recipe", "/recipe/ripa-buffer", "lysis"),
+    ("Towbin transfer buffer recipe", "/recipe/towbin-transfer-buffer", "western blot"),
+    ("Laemmli running buffer recipe", "/recipe/laemmli-running-buffer", "sds page"),
+    ("TAE buffer recipe", "/recipe/tae-buffer", "agarose gel"),
+    ("How do I convert between molarity and mg/mL?", "/ask/converting-molarity-to-mg-per-ml", "mg/ml to molarity"),
+    ("Centrifuge g-force conversion sheet (PDF)", "/cheatsheets/g-force-conversion.pdf", "rpm rcf xg speed"),
+]
+GUIDE_BENCH = {
+    "how-to-calculate-molarity": ["/technique/preparing-molar-stock-solution", "/ask/converting-molarity-to-mg-per-ml"],
+    "c1v1-c2v2-dilution-guide": ["/technique/making-a-serial-dilution-correctly", "/technique/preparing-molar-stock-solution"],
+    "serial-dilution-guide": ["/technique/making-a-serial-dilution-correctly", "/technique/cell-counting-haemocytometer"],
+    "how-to-prepare-buffers": ["/recipe/pbs", "/recipe/tris-hcl", "/technique/ph-meter-calibration-and-use"],
+    "percent-solutions-w-v-v-v": ["/recipe/ripa-buffer", "/technique/making-glycerol-stocks-bacterial-strains"],
+    "dna-concentration-ng-ul-to-nm": ["/technique/spectrophotometer-nucleic-acid-quantification", "/technique/nanodrop-vs-qubit-when-to-use-which"],
 }

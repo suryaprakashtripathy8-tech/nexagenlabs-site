@@ -7,7 +7,7 @@
 import json, os, re, shutil, html, hashlib
 from datetime import date
 from data import (SITE, BM, VH, BENCHMATE_TOOLS, VERIHELIX_TOOLS, VERIHELIX_GROUPS, PROPERTIES, BOOKS, CREDENTIALS,
-                  FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS, FILMS)
+                  FREE_BOOKS, FREE_SERIES, PROFILES, JOBS, BM_CERTS, VH_CERTS, FILMS, BENCH_PAGES, GUIDE_BENCH)
 from guides import GUIDES
 from courses import COURSES, FREE_COURSES
 import labnews
@@ -180,7 +180,7 @@ def page(path, title, desc, body, *, schema="", og_type="website", og_image=None
 </html>'''
     write(path, doc)
     if not noindex:
-        PAGES.append((path, priority, lastmod or TODAY))
+        PAGES.append((path, priority, lastmod))
 
 def footer():
     tools = "".join(f'<li><a href="{p["page"] or p["url"]}">{e(p["name"].split(": ")[0])}</a></li>' for p in PROPERTIES)
@@ -408,15 +408,16 @@ def finder():
 <h2>What do you need to do today?</h2>
 <div class="jobs" role="group" aria-label="Pick a task">{jobs}</div>{outs}</div></div></section>'''
 
-def film_section(key="home", crumbs=""):
-    """A film with its motto as the page's h1. It is always the first thing on the page."""
+def film_section(key="home", crumbs="", first=True):
+    """A film under its motto. The motto is a paragraph: the h1 stays with the heading that says what the page is.
+    first=False when the film is further down, so its poster does not compete with what is on screen."""
     f = FILMS[key]
     src = f'data-yt="{f["youtube"]}"' if f["youtube"] else f'data-mp4="{f["file"]}"'
     lead = f'<p class="lead rise">{e(f["lead"])}</p>\n' if f["lead"] else ""
     return f'''<section class="hero film-hero{" film-top" if crumbs else ""}" id="film"><div class="wrap">
-{crumbs}<h1 class="rise">{e(f["motto"][0])}<br><span class="accent-t">{e(f["motto"][1])}</span></h1>
+{crumbs}<p class="motto rise">{e(f["motto"][0])}<br><span class="accent-t">{e(f["motto"][1])}</span></p>
 {lead}<button class="video film rise" type="button" {src} data-yt-title="{e(f["title"])}" aria-label="Play the {e(f["name"])} film, {f["length"]}, with sound">
-<img src="{f["poster"]}" alt="" width="1280" height="720" fetchpriority="high" decoding="async"><span class="video-play">{icon("play")}</span><span class="video-cap">Watch the film, {f["length"]}</span></button>
+<img src="{f["poster"]}" alt="" width="1280" height="720" {'fetchpriority="high"' if first else 'loading="lazy"'} decoding="async"><span class="video-play">{icon("play")}</span><span class="video-cap">Watch the film, {f["length"]}</span></button>
 </div></section>'''
 
 def free_course_block(where):
@@ -457,11 +458,9 @@ def home():
     ]
     n_tools = len(BENCHMATE_TOOLS) + len(VERIHELIX_TOOLS)
     body = f'''
-{film_section()}
-
-<section class="hero hero-tools"><div class="wrap hero-grid">
+<section class="hero"><div class="wrap hero-grid">
 <div>
-<h2 class="rise h1ish">Bench-tested tools for the people who do the science.</h2>
+<h1 class="rise">Bench-tested tools for the people who do the science.</h1>
 <p class="lead rise">NexagenLabs makes free calculators, AI-checking tools, companion code and field-tested guides for wet-lab and computational biologists. Built by a working researcher, checked against real protocols, free to use.</p>
 <div class="actions rise">
 <a class="btn btn-primary" href="{BM}/" target="_blank" rel="noopener" data-ev="open_benchmate" data-label="hero">Open BenchMate {EXT}</a>
@@ -473,6 +472,8 @@ def home():
 </div>
 {console(HERO_TABS, {"c1v1": {"c1": "1", "c1u": "mM", "c2": "50", "c2u": "µM", "v2": "10", "v2u": "mL"}})}
 </div></section>
+
+{film_section(first=False)}
 
 {finder()}
 
@@ -567,7 +568,7 @@ def benchmate():
     body = f'''{film_section("benchmate", crumbs_html([("Home","/"),("BenchMate","/benchmate")]))}
 <section class="hero hero-tools"><div class="wrap hero-grid">
 <div>
-<h2 class="rise h1ish">BenchMate: the lab calculator built for the bench.</h2>
+<h1 class="rise">BenchMate: the lab calculator built for the bench.</h1>
 <p class="lead rise">Molarity, C1V1 dilutions, serial dilutions, buffer recipes and percent solutions in one fast, offline-ready web app. Verified data, clear warnings, nothing to install.</p>
 <div class="actions rise"><a class="btn btn-primary" href="{BM}/" target="_blank" rel="noopener" data-ev="open_benchmate" data-label="bm-hero">Open BenchMate {EXT}</a><a class="btn btn-ghost" href="#bm-tools">See all {len(BENCHMATE_TOOLS)} tools</a></div>
 <ul class="facts rise"><li><b>370</b>verified compounds</li><li><b>40</b>buffers</li><li><b>100</b>quiz questions</li><li><b>0</b>logins</li></ul>
@@ -577,7 +578,7 @@ def benchmate():
 <section class="sec" id="bm-tools"><div class="wrap">
 <div class="sec-head"><h2>{len(BENCHMATE_TOOLS)} tools, one tab.</h2></div>
 <div class="grid g-3">{rows}</div></div></section>
-<section class="sec sec-alt"><div class="wrap"><div class="book-detail" style="grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center">
+<section class="sec sec-alt"><div class="wrap"><div class="book-detail slim">
 <a href="/books/the-working-laboratory" tabindex="-1" aria-hidden="true">{cover(wl)}</a>
 <div><h2>BenchMate is the calculator. The Working Laboratory is the manual.</h2>
 <p class="lead">Volume 1 of The Biotechnology Techniques Bible covers 22 core techniques: units and concentration, solutions and dilutions, water and buffers, sterilisation and safety. Each chapter maps to a BenchMate tool.</p>
@@ -611,7 +612,7 @@ def verihelix():
            "description": "Free, no-login tools that help biotechnologists use AI and check what AI gives them."}
     body = f'''{film_section("verihelix", crumbs_html([("Home","/"),("VeriHelix","/verihelix")]))}
 <section class="hero hero-tools"><div class="wrap">
-<h2 class="rise h1ish" style="max-width:19ch">VeriHelix: use AI in your research, then check it.</h2>
+<h1 class="rise" style="max-width:19ch">VeriHelix: use AI in your research, then check it.</h1>
 <p class="lead rise">A free workbench for AI-era biotechnology. Verify the references an AI gave you, read an AlphaFold model properly, screen a molecule, look up a variant and audit an ML study for leakage.</p>
 <div class="actions rise"><a class="btn btn-primary" href="{VH}/" target="_blank" rel="noopener" data-ev="open_tool" data-label="vh-hero">Open VeriHelix {EXT}</a><a class="btn btn-ghost" href="/books/ai-for-biotech">The book behind it</a></div>
 <ul class="facts rise"><li><b>{len(VERIHELIX_TOOLS)}</b>tools</li><li><b>{len(VERIHELIX_GROUPS)}</b>areas of work</li><li><b>0</b>logins</li></ul>
@@ -621,7 +622,7 @@ def verihelix():
 {vh_grouped("h3", "vh-page")}
 <h3 class="dir-h">Also on VeriHelix</h3><div class="grid g-3">{extra}</div>
 </div></section>
-<section class="sec sec-alt"><div class="wrap"><div class="book-detail" style="grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center">
+<section class="sec sec-alt"><div class="wrap"><div class="book-detail slim">
 <a href="/books/ai-for-biotech" tabindex="-1" aria-hidden="true">{cover(ab)}</a>
 <div><h2>VeriHelix is the workbench. AI for Biotech is the method.</h2>
 <p class="lead">The book covers prompt engineering, AI-assisted literature review, protein structure prediction, drug discovery and more, with examples from real research. Each VeriHelix tool links to the chapter it comes from.</p>
@@ -647,6 +648,8 @@ def cert_card(name, how, target, url, site, tone, soon=False):
 def certification():
     quiz = [c for c in BM_CERTS if c[3] == "quiz"]
     habit = [c for c in BM_CERTS if c[3] == "habit"]
+    soon = [c for c in BM_CERTS if c[3] == "soon"]
+    bm_soon = "".join(cert_card(n, h, t, u, "BenchMate quiz", "teal", soon=True) for n, h, t, _, u in soon)
     bm_quiz = "".join(cert_card(n, h, t, u, "BenchMate quiz", "teal") for n, h, t, _, u in quiz)
     bm_habit = "".join(cert_card(n, h, t, u, "BenchMate habit", "teal", soon=True) for n, h, t, _, u in habit)
     vh = "".join(cert_card(n, h, t, u, f"VeriHelix track {i+1}", "blue") for i, (n, h, t, u) in enumerate(VH_CERTS))
@@ -661,7 +664,7 @@ def certification():
         ("What is the capstone?", "Earn all four VeriHelix track certificates under the same name and you receive the AI-Augmented Biotechnologist capstone. It needs no extra exam."),
     ]
     creds = [{"@type": "EducationalOccupationalCredential", "name": n, "credentialCategory": "certificate", "url": u,
-              "educationalLevel": "Beginner", "recognizedBy": {"@id": U + "/#org"}, "description": h} for n, h, *_, u in BM_CERTS] + \
+              "educationalLevel": "Beginner", "recognizedBy": {"@id": U + "/#org"}, "description": h} for n, h, _, kind, u in BM_CERTS if kind == "quiz"] + \
             [{"@type": "EducationalOccupationalCredential", "name": n, "credentialCategory": "certificate", "url": u,
               "recognizedBy": {"@id": U + "/#org"}, "description": h} for n, h, _, u in VH_CERTS]
     items = {"@type": "ItemList", "name": "Free NexagenLabs certificates", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": c} for i, c in enumerate(creds)]}
@@ -687,7 +690,7 @@ def certification():
 <p class="lead">Built on <a href="/books/the-working-laboratory">{e(wl["title"])}</a>. Questions come from 100+ items across 8 categories of bench practice, at three difficulty levels.</p></div>
 <a class="btn btn-ghost" href="{BM}/quiz/dashboard" target="_blank" rel="noopener" data-ev="cert_start" data-label="bm-dashboard">Your progress {EXT}</a></div>
 <h3 class="dir-h">Earned through the Technique Quiz</h3><div class="cert-grid">{bm_quiz}</div>
-<h3 class="dir-h">Earned through regular use <small>coming soon on BenchMate</small></h3><div class="cert-grid">{bm_habit}</div>
+<h3 class="dir-h">In preparation <small>coming soon on BenchMate</small></h3><div class="cert-grid">{bm_soon}{bm_habit}</div>
 </div></section>
 
 <section class="sec sec-alt" id="ai"><div class="wrap">
@@ -703,7 +706,7 @@ def certification():
 {rail("Certificate questions", "", faq_html(faq))}
 {newsletter("bench-notes-certification")}'''
     page("/certification", "Free Biotech & Lab Skills Certificates: Bench and AI-for-Biotech Quizzes | NexagenLabs",
-         "Earn free certificates in bench skills and AI for biotech: three BenchMate Technique Quiz certificates (Bench Fundamentals, Buffer Preparation, Dilution Mastery) and four verifiable VeriHelix tracks. No login.",
+         "Earn free certificates in bench skills and AI for biotech: the BenchMate Bench Fundamentals certificate and four verifiable VeriHelix tracks. No login.",
          body, schema=ld(ORG, items, crumbs_ld([("Home","/"),("Free Certification","/certification")]), faq_ld(faq)), active="/certification", priority="0.85")
 
 # ------------------------------------------------------------------ lab games
@@ -764,7 +767,7 @@ def games():
     il = {"@type": "ItemList", "name": "NexagenLabs Lab Games", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(items)]}
     body = f'''{film_section("games", crumbs_html([("Home","/"),("Lab Games","/games/")]))}
 <section class="hero hero-tools games-hero"><div class="wrap">
-<h2 class="rise h1ish">Lab games for the gaps between experiments.</h2>
+<h1 class="rise">Lab games for the gaps between experiments.</h1>
 <p class="lead rise">Waiting on a spin, a gel or an incubation? Play a two-minute round. Each game drills a skill you use at the bench, explains every answer, and makes new questions every time, so the levels never run out.</p>
 <div class="actions rise"><a class="btn btn-primary" href="/games/centrifuge-balance" data-ev="game_card" data-label="hero">Play Centrifuge Balance</a><a class="btn btn-ghost" href="#games">See all four games</a></div>
 <ul class="facts rise"><li><b>4</b>games</li><li><b>∞</b>levels</li><li><b>2</b>minutes a round</li><li><b>0</b>logins</li></ul>
@@ -1048,7 +1051,7 @@ def books_index():
          "numberOfPages": f["pages"], "bookFormat": "https://schema.org/EBook", "isAccessibleForFree": True, "description": f["desc"]}} for i, f in enumerate(FREE_BOOKS)]}
     body = f'''{film_section("books", crumbs_html([("Home","/"),("Books","/books/")]))}
 <section class="page-hero hero-tools"><div class="wrap">
-<h2 class="h1ish">Books and free guides</h2>
+<h1>Books and free guides</h1>
 <p class="lead">Start with a free guide. When you want the full method, the books go deeper: technical handbooks with tested code and free tools, and clear, evidence-first science for general readers.</p>
 </div></section>
 <section class="sec-tight" id="free"><div class="wrap">
@@ -1152,6 +1155,8 @@ def guide_page(g):
     article = {"@type": "TechArticle", "@id": U + path + "#article", "headline": g["title"], "description": g["description"],
                "author": {"@id": U + "/about#person"}, "publisher": {"@id": U + "/#org"}, "datePublished": g["date"], "dateModified": g["date"],
                "mainEntityOfPage": U + path, "keywords": g["keywords"], "image": U + "/assets/img/og-default.jpg", "proficiencyLevel": "Beginner"}
+    by_path = {pth: t for t, pth, _ in BENCH_PAGES}
+    bench = "".join(f'<li><a href="{BM}{pth}" data-ev="open_benchmate" data-label="guide-bench-{g["slug"]}">{e(by_path[pth])}</a></li>' for pth in GUIDE_BENCH.get(g["slug"], []))
     cta = f'<div class="console">{widget(GUIDE_WIDGET.get(g["slug"], "c1v1"))}</div>' + f'''<p class="fine" style="margin-top:-14px">Want saved recipes, more units and warnings? <a href="{tool_url}" target="_blank" rel="noopener" data-ev="open_benchmate" data-label="guide-{g["slug"]}">Open the full {e(tool_name)} in BenchMate</a>.</p>'''
     parts = g["body"].split("<h2", 3)
     body_html = ("<h2".join(parts[:3]) + cta + "<h2" + parts[3]) if len(parts) == 4 else g["body"] + cta
@@ -1162,6 +1167,7 @@ def guide_page(g):
 </div></section>
 <section class="sec-tight" style="padding-top:6px"><div class="wrap article-layout">
 <article class="prose">{body_html}
+<h2 id="at-the-bench">At the bench</h2><p>The matching pages on BenchMate, with steps and sources:</p><ul>{bench}</ul>
 <h2 id="faq">Frequently asked questions</h2>{faq_html(g["faq"])}
 <div class="cta-box"><div><strong>Go deeper: The Working Laboratory</strong><p>22 core bench techniques, from molarity to sterilisation. Volume 1 of The Biotechnology Techniques Bible.</p></div>
 <a class="btn btn-ghost" href="/books/the-working-laboratory">See the book</a></div>
@@ -1180,7 +1186,7 @@ def guide_page(g):
 {newsletter("bench-notes-guide")}'''
     page(path, g["title"], g["description"], body,
          schema=ld(ORG, PERSON, article, faq_ld(g["faq"]), crumbs_ld([("Home","/"),("Guides","/guides/"),(g["short"], path)])),
-         og_type="article", active="/guides/", priority="0.8")
+         og_type="article", active="/guides/", priority="0.8", lastmod=g["date"])
 
 def profiles_html():
     return '<ul class="profiles">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener me" data-ev="profile_click" data-label="{e(n)}">{e(n)} {EXT}</a></li>' for n, u in PROFILES) + "</ul>"
@@ -1204,7 +1210,7 @@ def about():
 <li><b>National fellowships</b><span>ICMR-JRF (AIR 115), DBT-GATB (AIR 52) and GATE Biotechnology (AIR 820).</span></li>
 <li><b>IAS-INSA-NASI Summer Research Fellow</b><span>Indian science academies' joint summer research fellowship.</span></li>
 <li><b>Research at IISER Bhopal, IIT Guwahati and ICMR institutes</b><span>Cancer biology, glioblastoma and hypoxia, prime editing, computational drug discovery and filariasis.</span></li>
-<li><b>Publications</b><span>14 book chapters and review articles with Elsevier and Springer Nature.</span></li>
+<li><b>Publications</b><span>14 book chapters and review articles with Elsevier and Springer Nature, including preprints.</span></li>
 <li><b>AI evaluation</b><span>Subject-matter expert for evaluating and training frontier AI models on biology and life-science reasoning.</span></li>
 <li><b>Author</b><span>Six books on Amazon across bench techniques, AI for biotech, AI agents and cancer science.</span></li>
 </ol>""")}
@@ -1238,13 +1244,15 @@ def contact():
 
 def privacy():
     body = f'''<section class="page-hero"><div class="wrap prose">{crumbs_html([("Home","/"),("Privacy","/privacy")])}
-<h1>Privacy</h1><p class="muted">Last updated {date.today().strftime("%d %B %Y")}</p>
+<h1>Privacy</h1><p class="muted">Last updated 26 December 2026</p>
 <h2>The short version</h2><p>No accounts, no ads, no selling data. The tools run in your browser.</p>
 <h2>What we collect</h2>
 <ul><li><strong>Forms.</strong> If you subscribe to Bench Notes or send a message, we receive what you type (email, and name and message for contact). Forms are processed by Netlify, our host. We use it only to reply or to send Bench Notes.</li>
+<li><strong>Lab News.</strong> If you subscribe to Lab News, your email address is stored by Kit, the service that sends it. Every issue has an unsubscribe link. Kit's privacy policy applies to what it holds.</li>
 <li><strong>Analytics, only with consent.</strong> If you click "Accept analytics", Google Analytics 4 sets cookies to count visits and clicks, with IP anonymisation. If you decline, no analytics script loads. Change your choice any time via "Cookie settings" in the footer.</li>
 <li><strong>Server logs.</strong> Netlify keeps standard request logs for security and reliability.</li>
-<li><strong>BenchMate.</strong> Calculations and the Reagent Log stay in your browser's local storage on your device.</li>
+<li><strong>BenchMate.</strong> Calculations and the Reagent Log stay in your browser's local storage on your device. If you use the feedback form, we receive your message, and your email address if you add one.</li>
+<li><strong>VeriHelix certificates.</strong> When you earn one, the name you enter and the result are stored so that anyone with the certificate's link can verify it. To have one removed, use the <a href="/contact">contact form</a>.</li>
 <li><strong>Display preference.</strong> If you switch between the dark and light theme, that choice is saved in your browser so the site remembers it. It is not sent anywhere.</li></ul>
 <h2>Free guides</h2><p>The Bench Ready guides are delivered by Gumroad at books.nexagenlabs.com. If you download one, Gumroad's privacy policy applies to what you enter there.</p>
 <h2>Videos</h2><p>Course and lesson videos are hosted on YouTube. Nothing loads from YouTube until you press play. Videos use YouTube's privacy-enhanced mode, and YouTube's privacy policy applies once a video plays. Course links go to Udemy, where Udemy's privacy policy applies.</p>
@@ -1305,12 +1313,14 @@ def search_items():
         add(t=title, u=path, d=d, k="Page", f=f, w=1)
     for n, pth, d, cat in BENCHMATE_TOOLS:
         add(t=n, u=BM + pth, d=d, k="BenchMate", x="calculator tool " + cat, w=2, f=1 if pth in ("/molarity", "/buffer") else 0)
+    for t, pth, words in BENCH_PAGES:
+        add(t=t, u=BM + pth, d="On BenchMate, with sources", k="BenchMate", x="technique recipe protocol " + words, w=1)
     for n, pth, d, _ in VERIHELIX_TOOLS:
         add(t=n, u=VH + pth, d=d, k="VeriHelix", x="ai tool " + dict(VERIHELIX_GROUPS)[_], w=2, f=1 if "citation" in pth else 0)
     for p_ in PROPERTIES:
         add(t=p_["name"], u=p_["url"], d=p_["desc"], k="Site", x=p_["kind"], w=1)
     for n, h, t, kind, u in BM_CERTS:
-        add(t=n + " certificate" + (" (coming soon)" if kind == "habit" else ""), u=u, d=h, k="Certificate", x="certificate certification quiz free benchmate " + t, w=1)
+        add(t=n + " certificate" + (" (coming soon)" if kind != "quiz" else ""), u=u, d=h, k="Certificate", x="certificate certification quiz free benchmate " + t, w=1)
     for n, h, t, u in VH_CERTS:
         add(t=n + " certificate", u=u, d=h, k="Certificate", x="certificate certification quiz free verihelix track " + t, w=1)
     for c in COURSES:
@@ -1337,9 +1347,9 @@ def search_items():
 
 # ------------------------------------------------------------------ SEO files
 def seo_files():
-    urls = "".join(f'<url><loc>{U}{p}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>' for p, pr, lm in PAGES)
+    urls = "".join(f'<url><loc>{U}{p}</loc>{f"<lastmod>{lm}</lastmod>" if lm else ""}<priority>{pr}</priority></url>' for p, pr, lm in PAGES)  # a date only where it is a real one
     write("/sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /thanks\n\nSitemap: {U}/sitemap.xml\nSitemap: {BM}/sitemap.xml\n")
+    write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /thanks\n\nSitemap: {U}/sitemap.xml\nSitemap: {BM}/sitemap.xml\nSitemap: {VH}/sitemap.xml\n")
     items = "".join(f'<item><title>{e(g["title"])}</title><link>{U}/guides/{g["slug"]}</link><guid>{U}/guides/{g["slug"]}</guid><pubDate>{date.fromisoformat(g["date"]).strftime("%a, %d %b %Y")} 00:00:00 +0000</pubDate><description>{e(g["description"])}</description></item>' for g in GUIDES)
     write("/guides/feed.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>NexagenLabs Guides</title><link>{U}/guides/</link><description>Lab calculation guides</description>{items}</channel></rss>\n')
     write("/site.webmanifest", json.dumps({"name": "NexagenLabs", "short_name": "NexagenLabs", "start_url": "/", "display": "standalone",

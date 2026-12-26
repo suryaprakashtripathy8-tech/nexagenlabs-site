@@ -244,7 +244,7 @@ def archive_body(published, crumbs_html, form_id, film=""):
     return f'''{film}
 <section class="page-hero ln-hero hero-tools"><div class="wrap ln-col">
 <span class="kicker">Weekly and free</span>
-<h2 class="h1ish">{NAME}</h2>
+<h1>{NAME}</h1>
 <p class="lead">{e(TAGLINE)}</p>
 {byline("Written by")}
 </div></section>
