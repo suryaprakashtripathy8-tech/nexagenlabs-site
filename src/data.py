@@ -251,7 +251,7 @@ JOBS.append(("Earn a free certificate", [("Certificate", "Bench Fundamentals", "
 # once a film is public there; while it is empty the site plays its own copy, loaded only on play.
 FILMS = {
     "home": {"youtube": "", "file": "/assets/video/nexagenlabs-film-720.mp4", "poster": "/assets/img/film-poster.webp",
-             "title": "NexagenLabs: empowering the world, by empowering researchers", "name": "NexagenLabs", "length": "1 min 14 s",
+             "title": "NexagenLabs: empowering the world, by empowering researchers", "name": "NexagenLabs", "length": "1 min 47 s",
              "motto": ("Empowering the world,", "by empowering researchers."), "lead": "Free tools, guides and courses, so nothing stands between you and your work."},
     "benchmate": {"youtube": "", "file": "/assets/video/benchmate-film-720.mp4", "poster": "/assets/img/film-benchmate.webp",
              "title": "BenchMate: good science starts with the right numbers", "name": "BenchMate", "length": "1 min 44 s",
