@@ -158,6 +158,15 @@
   });
 
   /* ---------------- Videos: load YouTube only when the visitor presses play ---------------- */
+  /* The film can also be our own file (data-mp4): fetched only when the visitor presses play. */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-mp4]"); if (!b) return;
+    var v = document.createElement("video");
+    v.src = b.getAttribute("data-mp4"); v.controls = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("aria-label", b.getAttribute("data-yt-title") || "Video");
+    var box = document.createElement("div"); box.className = b.className; box.appendChild(v);
+    b.replaceWith(box); v.focus();
+  });
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-yt]"); if (!b) return;
     var f = document.createElement("iframe");

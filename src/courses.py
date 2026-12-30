@@ -92,6 +92,24 @@ COURSES = [
     },
 ]
 
+# Free courses, shown above the paid course on /courses/ and on the home page.
+# "live": False hides a course everywhere (use it if Udemy has not published it yet).
+FREE_COURSES = [
+    {
+        "slug": "molecular-docking-for-beginners",
+        "live": True,
+        "udemy_id": 7522553,
+        "title": "Molecular Docking for Beginners",
+        "subtitle": "Dock a Drug and Check It",
+        "headline": "Dock a real drug into a real protein in your browser, then prove the answer is right. Free tools, no code, no install.",
+        "duration": "1 h 39 min", "lectures": 15, "quizzes": 1, "level": "Beginner",
+        "url": UDEMY + "/course/molecular-docking-for-beginners-dock-a-drug-and-check-it/",
+        "image": "https://img-c.udemycdn.com/course/750x422/7522553_f75f.jpg",
+        "companion": "docking-without-training-wheels",
+    },
+]
+FREE_COURSES = [c for c in FREE_COURSES if c["live"]]
+
 for c in COURSES:
     for w in c["weeks"]:
         w["minutes"] = sum(m for _, m, _ in w["lectures"])
