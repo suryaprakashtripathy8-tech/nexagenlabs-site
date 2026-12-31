@@ -2,7 +2,7 @@
   "issue": 3,
   "slug": "issue-03-open-models-bioinformatics",
   "date": "2026-12-28",
-  "draft": true,
+  "draft": false,
   "title": "Small open AI models now handle most routine bioinformatics",
   "description": "Small open AI models pass most routine bioinformatics tasks, a simple test for virtual cell predictions, a drug that fooled CCK-8, and RPM versus × g.",
   "email_subject": "Small open AI models now pass most bioinformatics tasks",
