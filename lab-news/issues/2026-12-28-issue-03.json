@@ -1,0 +1,121 @@
+{
+  "issue": 3,
+  "slug": "issue-03-open-models-bioinformatics",
+  "date": "2026-12-28",
+  "draft": false,
+  "title": "Small open AI models now handle most routine bioinformatics",
+  "description": "Small open AI models pass most routine bioinformatics tasks, a simple test for virtual cell predictions, a drug that fooled CCK-8, and RPM versus × g.",
+  "email_subject": "Small open AI models now pass most bioinformatics tasks",
+  "email_preview": "Plus a quick check for virtual cell predictions, a drug that fooled a CCK-8 assay, and RPM versus × g.",
+  "hero": {
+    "image": "/assets/img/lab-news/2026-12-28-bioterm-bench-pass-rates.webp",
+    "image_alt": "Bar chart of BioTerm-Bench pass rates: the median for open models up to 40 billion parameters rose from 14.5% for 2025 releases to 81.3% for 2026 releases; Devstral Small 2507 passed 16.1% and Devstral Small 2 passed 67.6%; one Qwen3.8-27B deployment passed 95.9%.",
+    "image_caption": "Figures from [BioTerm-Bench](https://www.biorxiv.org/content/10.64898/2026.12.20.775510v1), bioRxiv preprint, 30 December 2026. Chart by Lab News."
+  },
+  "highlights": [
+    {
+      "value": "81.3%",
+      "label": "median pass rate on 55 bioinformatics tasks for small open AI models released in 2026, up from 14.5%"
+    },
+    {
+      "value": "13",
+      "label": "Perturb-seq datasets where a one-parameter baseline matched or beat five virtual cell models"
+    },
+    {
+      "value": "2x",
+      "label": "the g-force from the same 5,000 rpm in a 15 cm rotor compared with a 7.5 cm one"
+    }
+  ],
+  "editor_note": [
+    "Welcome to the third Lab News, written in the quiet week between the holidays. Most journals and agencies were closed, but bioRxiv kept going, and three preprints from the last few days are worth your time.",
+    "The lead is the one I expect to change daily work soonest: small AI models that run on a laptop can now do most routine command-line bioinformatics. There is also a simple test that tells you when a virtual cell prediction deserves trust, and a viability assay that reported healthier cells when it should not have. The bench tip is the centrifuge setting I see copied wrong most often."
+  ],
+  "you_will_learn": [
+    "Which routine bioinformatics jobs small open AI models can now do, and which they still fail",
+    "How to tell whether a virtual cell prediction for your gene is likely to hold",
+    "Why a colour-based viability assay can make a drug look helpful, and the control that catches it",
+    "How to turn an RPM setting into × g, and back, for your own rotor"
+  ],
+  "news": [
+    {
+      "tag": "AI tools",
+      "title": "Small open AI models now pass most routine bioinformatics tasks",
+      "summary": [
+        "A team at CEITEC, Masaryk University, posted BioTerm-Bench on bioRxiv on 30 December: 55 command-line tasks of the kind many of us do by hand, such as converting genome annotations, normalising gene expression counts, testing genetic associations and calculating polygenic scores. An AI agent gets the input files and a shell, can inspect files, run commands and fix its own mistakes, and a program then checks the output against a reference answer.",
+        "Across 45 hosted setups, release date mattered far more than model size. For open models of up to 40 billion parameters, the median pass rate rose from 14.5% for 2025 releases to 81.3% for 2026 releases. On a laptop, a four-bit version of Inkling 2 Mini completed 48 of the 55 tasks when failed tasks were rerun once. The hard cases were estimating genome properties from raw reads and finding structural variants in a draft assembly. It is a preprint, and the tasks and code are free on GitHub."
+      ],
+      "take": [
+        "The jobs that eat a student's afternoon, a GTF to BED conversion, a counts matrix, a flagstat summary, are now realistic to hand to a model that runs on your own machine. That matters for human genomic data, which often sits in secure environments that block outside connections: a local model can work there, a cloud chatbot cannot.",
+        "The benchmark had reference answers to check against. Your data does not, so the skill that matters now is knowing what a correct output looks like before you delegate, and testing the agent on a small case where you already know the answer."
+      ],
+      "try": "Open the [tasks folder of BioTerm-Bench](https://github.com/ML-Bioinfo-CEITEC/BioTerm-Bench) on GitHub, pick a task you do by hand (gtf-to-bed or flagstat-report are good starts), read its instructions and checker, and write down the known-answer check you would use before trusting any AI with your own version.",
+      "source_name": "bioRxiv preprint, 30 Dec 2026 (CEITEC, Masaryk University)",
+      "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.20.775510v1"
+    },
+    {
+      "tag": "AI tools",
+      "title": "Virtual cell models predict best for genes that are already well understood",
+      "summary": [
+        "Virtual cell models try to predict how a cell's transcriptome will respond to switching off a gene that was never tested. Many combine Perturb-seq screens with prior knowledge about how genes relate, from sources such as STRING interactions, MSigDB gene sets and DepMap.",
+        "In a bioRxiv preprint posted on 29 December, a University of Virginia team measured how well a gene's neighbours in the prior knowledge matched its neighbours in the Perturb-seq data. Across 13 datasets and every model they tested, prediction quality tracked that agreement, and the best-predicted genes were enriched for well-established biological processes. A one-parameter method that simply averages similar training perturbations matched or beat five other architectures on all 13 datasets. The authors say their code will be released."
+      ],
+      "take": [
+        "A model scoring well across a whole screen can hide the fact that it does well mostly on famous complexes and pathways. The poorly characterised gene that your project is actually about is where prediction is weakest, which is exactly where you still need the experiment.",
+        "When you read a virtual cell paper, look for a simple baseline like this one. If a large model cannot beat a weighted average of similar genes, its extra complexity is not yet buying you biology."
+      ],
+      "try": "Look up the gene you study in [STRING](https://string-db.org/) and check whether its top partners share a known complex or pathway. If they do not, treat any virtual cell prediction for that gene as a hypothesis and plan the wet-lab test.",
+      "source_name": "bioRxiv preprint, 29 Dec 2026 (University of Virginia)",
+      "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.19.775237v1"
+    },
+    {
+      "tag": "Assays",
+      "title": "An antibiotic seemed to make leukaemia cells healthier. The assay was fooled",
+      "summary": [
+        "A preprint from Ruijin Hospital, posted on 29 December, describes PolyJuice, an AI agent that predicts drug responses and runs cell experiments with the same equipment and consumables as a person, without rebuilding the lab.",
+        "In leukaemia cell experiments it saw an unexpected rise in apparent viability after treatment with meropenem, a common antibiotic. Instead of reporting a surprising result, it set up cell-free assays and fluorescence imaging, and found that the drug was interfering with the CCK-8 viability assay itself."
+      ],
+      "take": [
+        "The robot is the headline, but the lesson is pure bench. CCK-8, MTT and similar kits do not count living cells: they measure a colour made when cells reduce a dye. Anything in the well that changes that reaction or the absorbance can look like more, or fewer, live cells.",
+        "A treatment that makes cells look healthier than the untreated control should make you suspicious before it makes you excited. The fix is cheap: a well with your compound and no cells."
+      ],
+      "try": "On your next CCK-8 or MTT plate, add cell-free wells with medium plus reagent, and medium plus your highest drug dose plus reagent. If the drug well reads above the blank, confirm viability another way, such as trypan blue counting.",
+      "source_name": "bioRxiv preprint, 29 Dec 2026 (Ruijin Hospital)",
+      "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.17.775009v1"
+    }
+  ],
+  "terms": [
+    {
+      "term": "Open-weight model",
+      "meaning": "an AI model whose trained parameters are published, so you can download it and run it on your own computer."
+    },
+    {
+      "term": "Perturb-seq",
+      "meaning": "a pooled CRISPR screen in which each cell's edited gene and its whole transcriptome are read out together by single-cell RNA sequencing."
+    },
+    {
+      "term": "Tetrazolium assay (CCK-8, MTT)",
+      "meaning": "a viability test in which living cells turn a pale dye into a coloured product, read as absorbance on a plate reader."
+    },
+    {
+      "term": "Relative centrifugal force (RCF)",
+      "meaning": "the force a centrifuge applies, written as a multiple of gravity (× g), which depends on both speed and rotor radius."
+    }
+  ],
+  "bench_tip": {
+    "title": "Spin by × g, not RPM: RCF = 1.118 × 10⁻⁵ × r × N²",
+    "body": [
+      "A protocol that says \"5,000 rpm\" only works on the rotor its author used. Force depends on the radius as well as the speed: 5,000 rpm gives about **2,100 × g** in a rotor with a 7.5 cm radius, but about **4,190 × g** at 15 cm, twice the force.",
+      "The formula is RCF = 1.118 × 10⁻⁵ × r × N², with r in centimetres and N in rpm. Check: 1.118 × 10⁻⁵ × 15 × 5,000² = 4,192.5 × g. To go the other way, N = √(RCF ÷ (1.118 × 10⁻⁵ × r)). For 13,000 × g in a 7.5 cm rotor that is about **12,450 rpm**.",
+      "Measure r from the centre of rotation to the bottom of the tube; the rotor manual usually lists it as the maximum radius. Then write × g, not rpm, in your notebook and your methods, so the next person gets the same spin on a different machine."
+    ],
+    "image": "/assets/img/lab-news/2026-12-28-benchmate-g-force-table.webp",
+    "image_alt": "BenchMate centrifugation g-force conversion table: RCF equals 1.118 times ten to the minus five times radius times RPM squared, with RCF values for 1,000 to 15,000 rpm at rotor radii of 5 to 15 cm; at 5,000 rpm the table shows 2,100 × g for 7.5 cm and 4,190 × g for 15 cm.",
+    "image_caption": "The 5,000 rpm row shows the radius effect. Screenshot: [BenchMate g-force cheat sheet](https://benchmate.nexagenlabs.com/cheatsheets/g-force-conversion.pdf).",
+    "tool_name": "Print the g-force table from BenchMate",
+    "tool_url": "https://benchmate.nexagenlabs.com/cheatsheets/g-force-conversion.pdf"
+  },
+  "closing": [
+    "Thank you for reading Lab News in its first weeks. Here is my question for you: which routine analysis would you hand to an AI first, and which one would you never let it touch? Reply and tell me. I will share the most useful answers, without names, in a future issue.",
+    "The next issue lands on Monday."
+  ]
+}
